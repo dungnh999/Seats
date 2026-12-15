@@ -1,6 +1,6 @@
 # Phase08 QA & deployment readiness — 15/12/2026
 
-**IN PROGRESS / NOT READY.** Phase07B approved. Baseline accepted:21tests/177assertions PASS,6.638s. Current source adds3deployment tests (24total); Developer final rebuilt-image24/191PASS6.698s, isolated24/191PASS6.691s/HTTP200; image/source/locks and restart persistence PASS. Browser and real NAS proxy acceptance remain pending. No Final MVP claim. Finalization requires `APPROVED — START PHASE 09 FINALIZATION`.
+**IN PROGRESS / NOT READY.** Developer final rebuilt image35.3s, Blade cache and34tests250assertionsPASS8.127s/52.50MB. Organizer action placement and gate priority regressions resolved. Outstanding browser/native and actual NAS production smoke remain unverified; no Phase09 or production PASS.
 
 ## Evidence classification and environment
 
@@ -96,7 +96,7 @@ Historical keyboard: labels/errors, dialog title, Tab/ShiftTab trap, Escape, foc
 
 Trusted proxy configuration uses explicit IP/CIDR values, default none. Wildcards and unbounded /0 are rejected. Only X-Forwarded-For/Proto/Port from an allowed peer are used; X-Forwarded-Host is excluded. The proxy must overwrite client-supplied headers. Source reference: official Laravel13 request/TrustProxies API, linked in DEPLOYMENT.md. APP_URL alone is not proof of deployed HTTPS behavior.
 
-Organizer risk: no auth/ownership gate on GET `/`, GET `/events/create`, GET `/organizer/events/{event}` or POST `/events`. Any Internet client can create events subject to throttling and inspect Organizer views. Navigation separation and CSRF do not grant authorization. Proposed minimum, approval required: one route-scoped HTTP Basic or narrowly controlled network gate covering all four entries, particularly POST `/events`; retain public event/registration/token routes. No authentication/gate was added. A general public Organizer service is not deployment-approved by this QA.
+Current approved correction: OrganizerGate HTTP Basic protects GET/,GET/events/create,POST/events,GET/organizer/events/{event} as one route group. Default reviewer mode leaves it disabled; public deployment must explicitly enable it, mount the external hash file and use trusted HTTPS. Missing/invalid config503, invalid auth401, insecure request403,10failed attempts/min/IP then429. Gate priority before StartSession is required so direct unauthenticated POST is rejected before CSRF; valid credentials do not bypass CSRF. Public attendee/token routes remain outside the group. No users/accounts/ownership/recovery system was added. Shared Organizer credentials grant access to all events; browser credential caching and deliberate flag configuration remain limitations.
 
 ## Clean installation / image consistency
 
@@ -144,3 +144,38 @@ No Git push or NAS deployment was executed by the AI. See DEPLOYMENT.md for back
 Completed: final Docker build/Blade/24MySQL tests, isolated initialization+final suite+HTTP200, image/source/lock consistency and restart persistence. Remaining required evidence: real NAS HTTPS/cookie/CSRF/log acceptance; current runtime log scan; independent browser-context flow; full latest responsive/accessibility matrix and delayed-network browser checks. Native clipboard denial/manual copy remains a separately recorded browser limitation, despite passing controlled production-function tests.
 
 Phase08 cannot be marked READY until required evidence is complete; High build/test harness fixes are verified by the final24/191 runs. Work remains in Phase08; no optional features/auth/email/schema changes. Total actual assessment time is not confirmed. The180-minute cap applies to project work per Developer; Part1 answers are separate. Individual build/test durations are not total time spent. Await `APPROVED — START PHASE 09 FINALIZATION` only after Developer QA acceptance.
+
+## Current minimal Organizer protection verification
+
+Developer explicitly approved the gate. Files: OrganizerGate.php, config/organizer.php, routes/web.php group, bootstrap priority, Compose optional credential file bind/env, reviewer empty JSON, hidden-input credential helper, Apache Authorization passthrough and10new feature methods. Existing24methods/assertions, schema and RegistrationService retained. PHPUnit defaults to reviewer mode even if NAS runtime gate is enabled; new tests explicitly enable it. This does not skip or weaken gate assertions.
+
+| Gate scenario | Current evidence |
+|---|---|
+|Unauthenticated listing/create/detail|Included in new feature test; initial34suite reported no failure in these methods|
+|Direct unauthenticated POST/events|FAIL401expected/419actual; initial image priority targeted CSRF, absent from default priority list. Source corrected to StartSession anchor; Developer copied-bootstrap34/250PASS7.493s|
+|Invalid credentials / valid credentials GET+POST|Covered by new feature methods; no failures reported in initial34run|
+|Missing/malformed/plaintext credentials|Fail-closed503 test; public detail remains accessible|
+|HTTP / forged forwarded HTTPS|Reject403 without Basic challenge; trusted proxy behavior retained|
+|Public registration/private cancellation|No Organizer credentials; committed link valid after session flush; feature method included|
+|Reviewer mode|No mandatory credential; original24baseline preserved|
+|Valid auth without CSRF|419assertion retained with actual CSRF stack enabled|
+|Gate brute-force limiter|10failed attempts then429; public detail remains accessible|
+
+Initial Developer new-gate build39.0s/BladePASS;34tests249assertions,1failure,7.800s/52.50MB,PHP8.4.28/MySQL8.4.13 REPEATABLE-READ. This is FAIL, not34PASS. AI syntax/Compose/4Node testsPASS206.9018ms; synthetic stdin credential helper produced username+bcrypt cost12 only, no raw password output. Git check-ignore confirms hash file directory excluded; Docker build ignores that directory too. Host bash syntax invocation was denied by Windows/MSYS sandbox; not a shell-syntax PASS. AI Docker execution still permission denied.
+
+Current browser attempt resumed per new instruction, opened public event10 and attempted separate Incognito; physical Escape stopped native automation again before completing independent attendee flow. No further CUA actions this turn. No new browser context, clipboard denial/loading, screenshots or responsive35-case PASS claimed. Existing07B evidence remains historical. External HTTPS health/root probes for seats.xomcoding.me were inaccessible through the web tool; no production HTTP status was obtained and this does not establish that the site is down. Actual production mode/domain/proxy acceptance still needs Developer evidence.
+
+Credential setup is manual: sudo sh docker/setup-organizer.sh, then local untracked.env enables gate and mounts .seats-bootstrap/organizer.json read-only. Raw input hidden, helper bcrypt cost12,0700parent/0644file for container read; no real credential created by AI. Existing DB/secrets/storage volumes/init unchanged. NAS requirements and smoke steps are in DEPLOYMENT.md. Corrected bootstrap is runtime verified34/250PASS after copy. Final image rebuild/34suite and actual Apache/HTTPS Basic auth verification remain pending. No recovery/volume deletion/Phase09.
+
+## Latest gate regression evidence
+
+Developer executed docker compose cp bootstrap/app.php into app, then docker/test.sh:34/34methods,250assertionsPASS,7.493s,52.50MB,PHP8.4.28/PHPUnit12.5.48/MySQL8.4.13 REPEATABLE-READ. This verifies unauthenticated Organizer POST401 before CSRF while valid Basic without CSRF still419, and retains all24baseline methods/assertions. The earlier34/249FAIL remains historical. This result uses a copied bootstrap, not an immutable final rebuilt image. No production credentials, raw private links or new browser PASS recorded.
+
+## Latest approved Organizer action placement
+
+Developer attachment Pasted text(2).txt: new image built34.1s, Blade cached;34tests246assertions,1failure7.246s/52.50MB. Failure: Organizer Detail no longer contained Create event after navbar removal; prior copied-bootstrap34/250PASS remains historical. Developer explicitly chose minimal navbar plus Create event in Organizer Detail action card. Added shared button only inside organizer conditional; existing assertions unchanged. Corrected view requires rebuild/Blade/34suite; NOT RUN after this change. No browser/production PASS inferred.
+
+
+## Final rebuilt-image evidence - Developer execution
+
+Developer supplied actual output after rebuilding final source: seats-app image built35.3s, MySQLhealthy,appstarted,secrets exit0; Blade templates cached; PHPUnit12.5.48/PHP8.4.28/MySQL8.4.13 REPEATABLE-READ:34tests250assertionsPASS,8.127s,52.50MB. This supersedes pending rebuilt-image status and confirms Organizer Detail Create event placement plus gate priority fixes without removing assertions. Earlier failed runs and copied-bootstrap-only PASS remain historical. AI did not run these Docker commands. No source changes after this verification except documentation. Browser/native clipboard/delay/responsive/independent-context checks and actual NAS HTTPS/Basic/session/CSRF/proxy logging smoke still require evidence. No total time or productionPASS/Phase08READY/Phase09 claim.

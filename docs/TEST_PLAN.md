@@ -72,3 +72,13 @@ DeploymentUrlTest has3methods: canonical HTTPS public links despite internal Hos
 - Fresh install uses unique project/volumes and unused configurable QA port (default18081). Do not delete retained18080/18081 or Seats volumes. Reuse retained fresh project's app rebuild/retest for test/view-only corrections; record which initialization preceded those corrections.
 - NAS: configure exact trusted peer and overwritten forwarded headers, canonical external HTTPS links/forms/redirects/assets, Secure session cookie, valid POST and missing-CSRF419, private404/no-store/no-referrer, proxy log privacy, image consistency and persistence.
 - Organizer access risk and proposed gate include POST/events; no gate/auth without approval. Stop at Phase08, require APPROVED — START PHASE 09 FINALIZATION. Actual total time unconfirmed;180minute project budget, Part1 separate.
+
+## Approved minimal Organizer protection - current34-method suite
+
+Preserve all24existing methods/assertions. OrganizerProtectionTest adds10methods: unauthenticated Organizer GET routes; direct unauthenticated POST/events before CSRF/no write; invalid creds; valid GET/create POST/detail; missing/unreadable/malformed/plaintext config fail closed while public works; reject HTTP/untrusted forwarded HTTPS; public registration/token cancellation without Basic; reviewer mode; Basic cannot bypass CSRF; failed auth limiter/public unaffected.
+
+Use synthetic hash file in temp directory, explicit HTTPS request URI and explicit provider boot where needed. PHPUnit forces reviewer mode for baseline, each protection test enables config. Actual Apache header forwarding, real proxy TLS/client-IP, production hash mount, interactive Basic challenge/session/CSRF/logging remain smoke checks beyond HTTP feature tests. Initial34run1failure401vs419; bootstrap anchor corrected before StartSession, assertion retained. Developer copied-bootstrap34tests250assertionsPASS7.493s; final immutable-image rebuild remains pending.
+
+## Latest approved Organizer action placement
+
+Approved UI placement: minimal navbar; Create event on listing and Organizer Detail action card, absent on attendee detail. Existing JourneySeparationTest assertSee(Create event) remains unchanged. Historical rebuilt34/246FAIL7.246s corrected by approved placement. Developer final rebuilt-image34/250PASS8.127s; existing assertions retained.

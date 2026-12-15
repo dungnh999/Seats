@@ -54,3 +54,7 @@ flowchart TD
 ```
 
 Public event URL được organizer tự chia sẻ bên ngoài ứng dụng. Không gửi email. Management page lấy status/position mới mỗi lần GET/reload; không realtime/polling. Bản này là đặc tả layout, chưa phải mockup đã render hoặc UI đã kiểm thử.
+
+## Latest approved Organizer action placement
+
+Approved placement update: keep Organizer navbar minimal (Seats/Events); Create event remains on listing and is placed in the Organizer Detail action card below preview. Public attendee detail does not render this action. Shared visual system and existing journey assertions retained.

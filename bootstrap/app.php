@@ -14,6 +14,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 \Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO,
         );
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        // Anchor to a default priority entry: CSRF itself is not in that list.
+        // This places the gate ahead of sessions and CSRF without replacing web middleware.
+        $middleware->prependToPriorityList(
+            \Illuminate\Session\Middleware\StartSession::class,
+            \App\Http\Middleware\OrganizerGate::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response) {

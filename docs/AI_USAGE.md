@@ -98,3 +98,22 @@ AI browser created capacity2event10 and copied correct public URL; native Incogn
 Follow-up actual runtime: Developer main rebuild37.5s/BladePASS fixed provider errors and restored Organizer assertion. One new proxy-test failure remained: relative request URI replaced Host with localhost, while trusted secure/IP matched expected. Corrected test to absolute fictional URI; did not relax expected hostname. Developer copied test only into app and ran all24methods:191assertionsPASS,6.712s/52.50MB. Final immutable-image/isolated verification requested separately. Failed intermediate24/173 and24/189 runs remain recorded; no hidden retries or false initial PASS.
 
 Final Developer verification supersedes copied-test-only status: main final build36.6s/Blade/24tests191assertionsPASS6.698s; running image/source/locks match repository; restart key/credentials/data/seed/migrations/timezone/debug checksPASS. Retained isolated fresh project final build37.2s/24tests191assertionsPASS6.691s/HTTP200. These are Developer executions, not AI Docker runs. Historical FAIL runs kept for traceability. Final source has no production changes after this build; only docs updated. Browser interruption and real NAS checks remain incomplete; no false Phase08 READY or Final MVP/time-spent claim.
+
+## Approved minimal Organizer gate - Phase08
+
+User explicitly expanded scope only to configurable HTTP Basic gate, not accounts. AI implemented4route Organizer group, fail-closed hash-file middleware requiring HTTPS, failed-attempt limiting, read-only external credential bind, hidden-stdin bcrypt cost12 helper, Apache Authorization pass-through and10authorization methods (34total). Reviewer default disabled; public attendee/token routes unchanged. No production credential created/read by AI, no schema/service change or assertion removal.
+
+Developer build39.0s/BladePASS; new34suite failed1assertion (249assertions7.800s): unauthenticated POST reached CSRF first (419). AI initial priority insertion used CSRF class as anchor, but official Laravel13 source shows it is absent from default priority list. Corrected to StartSession anchor; kept401 assertion and valid-auth-CSRF419 assertion. Copied-bootstrap runtime rerun requested, pending. AI4NodePASS206.9018ms, PHP syntax/Compose config/helper synthetic outputPASS; shellsyntax MSYS denied, Docker denied. Not hidden as a runtimePASS.
+
+User Escape again interrupted native browser context attempt; no further CUA in this turn, no invented independent-context or current responsive/screenshots. Tool could not access HTTPS domain health/root; no real status obtained. Documentation retains production smoke as NOT RUN. Total actual time remains unconfirmed; no Phase09.
+
+Developer confirmed actual priority-fix runtime: copied corrected bootstrap into app, full34tests250assertionsPASS7.493s/52.50MB on MySQL8.4.13 REPEATABLE-READ. Unauthorized direct POST401 and valid-auth/no-CSRF419 assertions both retained. AI did not execute Docker. Final immutable-image rebuild remains separate from copied-bootstrap verification; no production or browser PASS inferred.
+
+## Latest approved Organizer action placement
+
+Actual later regression: user removed navbar Create event; final rebuilt34suite failed existing journey assertion (246assertions7.246s). AI inspected source and asked placement preference rather than repeatedly overwriting user edit or weakening test. Developer chose minimal navbar and action on Organizer Detail; implemented that one button only in organizer branch. Runtime after this view fix pending; earlier34/250PASS is not current-source PASS.
+
+
+## Final rebuilt-image evidence - Developer execution
+
+Developer supplied actual output after rebuilding final source: seats-app image built35.3s, MySQLhealthy,appstarted,secrets exit0; Blade templates cached; PHPUnit12.5.48/PHP8.4.28/MySQL8.4.13 REPEATABLE-READ:34tests250assertionsPASS,8.127s,52.50MB. This supersedes pending rebuilt-image status and confirms Organizer Detail Create event placement plus gate priority fixes without removing assertions. Earlier failed runs and copied-bootstrap-only PASS remain historical. AI did not run these Docker commands. No source changes after this verification except documentation. Browser/native clipboard/delay/responsive/independent-context checks and actual NAS HTTPS/Basic/session/CSRF/proxy logging smoke still require evidence. No total time or productionPASS/Phase08READY/Phase09 claim.

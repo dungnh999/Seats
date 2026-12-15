@@ -20,3 +20,5 @@ Latest direction: Phase07B Organizer/Attendee UX separation authorized. Implemen
 - CHECKPOINT B: review backend trước frontend. CHECKPOINT C: Final MVP chỉ sau kiểm chứng chức năng, clean startup, tests và README. Optional tối đa một tính năng, cần phê duyệt và còn thời gian.
 
 Latest authorization supersedes the07B stop: Phase08 QA and deployment readiness approved. Preserve21existing tests/assertions (original17 included); run deployment regression additions. No auth/gate implementation without approval. Stop before Phase09; exact approval phrase APPROVED — START PHASE 09 FINALIZATION. Project time cap180minutes, Part1 answers separate; do not invent actual time.
+
+Latest Phase08 approval permits a minimal configurable Organizer HTTP Basic middleware gate only. Protect listing/create GET+POST/organizer detail; public attendees stay open. Hash credential file outside Git, fail closed when enabled/misconfigured, require HTTPS, default reviewer disabled. No users/accounts/recovery or service/schema changes. Preserve all24baseline tests; add authorization coverage. Stop before Phase09.

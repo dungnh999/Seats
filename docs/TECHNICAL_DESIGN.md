@@ -106,3 +106,8 @@ docs/ (planning)
 ## Phase08 deployment verification adjustment
 
 Canonical URLs are configured by APP_URL in AppServiceProvider (forced root/scheme). Compose binds SEATS_BIND_ADDRESS/SEATS_HTTP_PORT, defaults127.0.0.1:8080; NAS8180. SESSION_SECURE_COOKIE is configurable. TRUSTED_PROXIES defaults empty, allows only explicit IP/narrow CIDR values; only forwarded For/Proto/Port from allowed peers, no forwarded Host trust. Proxy peer configuration is installed in provider boot after config loading, not early ApplicationBuilder middleware callback (actual Developer build failure established this lifecycle requirement). Configuration alone does not prove real NAS TLS/session/CSRF/logging. See DEPLOYMENT.md and QA_REPORT.md. No registration-service/schema/init/secrets changes or Organizer authentication implemented.
+
+
+## Approved Phase08 Organizer gate
+
+OrganizerGate middleware group covers events.index/events.create/events.store/organizer.events.show only, before StartSession/CSRF priority. Reviewer disabled by default; public deployment explicitly enabled, requires canonical+request HTTPS from allowed proxy. External read-only JSON stores username+bcrypt/Argon hash; missing/invalid config503, invalid auth401, insecure403, failed auth10/min/IP then429. No-store responses; no auth logging. Public routes and token authorization unchanged; no users/accounts/schema/RegistrationService modification. Credentials setup via hidden stdin helper; no actual production secret created by AI.

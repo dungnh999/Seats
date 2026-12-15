@@ -16,7 +16,7 @@ Stack: PHP8.4, Laravel13, MySQL8.4 LTS, Blade, Alpine3, Tailwind4, Vite and PHPU
 
 Organizer: `/`, `/events/create`, `/organizer/events/{event}`. Creation redirects to Organizer detail; copy/preview always share public `/events/{event}`. Public event and private `/registrations/{token}` pages use an attendee header without Organizer navigation. Detail variants share the same design/components.
 
-**There is no Organizer authorization.** Anyone reaching Organizer routes, including POST `/events`, can create events subject to throttling. Layout separation is not access control. A route-scoped gate has been proposed for Developer approval and has not been implemented. Use a controlled assessment/demo environment until the public deployment risk is accepted or protection is approved.
+**Reviewer mode is open by default; public deployment must enable Organizer HTTP Basic protection.** The approved middleware covers listing/create GET, POST `/events` and Organizer detail. Credentials are stored as a password hash in an external read-only file, never Git. Enabled but misconfigured protection fails closed; HTTPS is required. Public attendee registration/private cancellation remain accessible without Organizer credentials. This shared gate is not accounts, ownership, password recovery or a complete authentication system.
 
 Public lists expose attendee names, never emails/token hashes/private links. Email is unverified and normalized by trim/lowercase. Each registration has its own private bearer link; only a SHA-256 token hash is stored. Save each link with its event name to check status or cancel; no recovery/email lookup exists. Same email can register independently in multiple events. Cancel/promotion affects only that event; re-registration creates a new record/token at the queue tail. My Registrations/account and verified recovery are future improvements only.
 
@@ -42,7 +42,7 @@ AI current4Node controller tests PASS, covering clipboard success/denied/unavail
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Synology Nasdev at `/volume1/docker/seats`, Docker Compose v2.20.1, port8180, HTTPS reverse proxy, persistent volumes, health checks and backup/rollback.
 
-Configure a local untracked `.env` once: SEATS_BIND_ADDRESS=127.0.0.1, SEATS_HTTP_PORT=8180, APP_URL=https://your-domain, SESSION_SECURE_COOKIE=true and an explicit TRUSTED_PROXIES peer allowlist after confirming the actual connection peer. Default reviewer startup stays localhost8080. SEATS_PORT was replaced by SEATS_HTTP_PORT. Wildcard proxy trust is rejected. APP_URL controls canonical links; real proxy/cookie/CSRF/TLS checks are still necessary.
+Run `sudo sh docker/setup-organizer.sh` interactively on NAS to create the external bcrypt hash file, then configure local untracked `.env`: SEATS_BIND_ADDRESS=127.0.0.1, SEATS_HTTP_PORT=8180, APP_URL=https://your-domain, SESSION_SECURE_COOKIE=true, ORGANIZER_PROTECTION_ENABLED=true, ORGANIZER_CREDENTIALS_PATH=./.seats-bootstrap/organizer.json and an explicit TRUSTED_PROXIES peer allowlist after confirming the actual connection peer. Default reviewer startup stays localhost8080. SEATS_PORT was replaced by SEATS_HTTP_PORT. Wildcard proxy trust is rejected. APP_URL controls canonical links; real proxy/cookie/CSRF/TLS checks are still necessary.
 
 After reviewed source has been pushed, normal NAS updates are:
 
@@ -55,3 +55,9 @@ sudo docker compose ps -a
 ```
 
 These are instructions, not a claim of an executed Git push/NAS deployment. Keep production .env, credentials and backups out of Git. Disable request/access logging at DSM/upstream proxies because private token paths are credentials. MySQL is not published. Localhost URLs are not reachable by outside attendees; use the deployed HTTPS domain. Historical recovery helpers should not be rerun on a healthy deployment.
+
+Current gate regression:10new methods (34total),24existing retained. Developer initial34run had1middleware-order failure; corrected StartSession priority anchor verified34tests250assertionsPASS7.493s after bootstrap copy. Final image rebuild and actual production smoke remain pending. Credential setup must be done privately; no credentials in URLs, command arguments or Git.
+
+## Latest approved Organizer action placement
+
+Organizer navbar is intentionally minimal. Create event is available on the listing and Organizer Detail action card; public attendee pages omit it. Final rebuilt-image verification PASS Developer: image35.3s, Blade cache,34tests250assertions8.127s/52.50MB on MySQL8.4.13 REPEATABLE-READ. Browser/native and actual NAS smoke remain separate pending checks.

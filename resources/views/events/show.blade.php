@@ -37,7 +37,8 @@ $date=$event->starts_at->setTimezone(config('app.display_timezone'));
             <div><h2 class="text-xl font-semibold tracking-tight">Invite your guests</h2><p class="mt-3 text-sm leading-6 text-slate-500">Share the public registration page. Guests can reserve a seat or join the waitlist without an account.</p></div>
             <x-copy-link :url="route('events.show',$event)" />
             <x-button :href="route('events.show',$event)" variant="secondary" class="w-full" target="_blank" rel="noopener noreferrer">Preview public registration page<x-icon name="arrow" class="size-4" /></x-button>
-            <p class="border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">Organizer pages are accessible by URL in this demo. This separate view is not access control.</p>
+            <x-button :href="route('events.create')" variant="secondary" class="w-full"><x-icon name="plus" class="size-4" />Create event</x-button>
+            <p class="border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">{{ config('organizer.enabled') ? 'Organizer access is protected. Share only the public registration link with guests.' : 'Reviewer mode: Organizer access is open. Enable protection before public deployment.' }}</p>
         </section>
         @else
         <section class="panel p-6" x-data="seatsModal(@js($errors->any() && !$closed))">

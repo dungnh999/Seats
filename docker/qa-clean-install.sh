@@ -5,6 +5,8 @@ export SEATS_BIND_ADDRESS=127.0.0.1
 export APP_URL=http://localhost:$SEATS_HTTP_PORT
 export SESSION_SECURE_COOKIE=false
 export TRUSTED_PROXIES=
+export ORGANIZER_PROTECTION_ENABLED=false
+export ORGANIZER_CREDENTIALS_PATH=./docker/organizer-reviewer.json
 project="seatsqa-$(date +%Y%m%d%H%M%S)-$$"
 docker info >/dev/null
 existing=$(docker volume ls --format '{{.Name}}')

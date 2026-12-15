@@ -23,12 +23,25 @@ Localhost URLs work only on the machine running the application. External attend
 |APP_URL|http://localhost:8080|https://your-production-domain|
 |SESSION_SECURE_COOKIE|false|true|
 |TRUSTED_PROXIES|empty; trusts none|Exact proxy peer IPs as seen by the app, comma-separated; narrow CIDRs only if needed|
+|ORGANIZER_PROTECTION_ENABLED|false (reviewer)|true (explicitly required for public deployment)|
+|ORGANIZER_CREDENTIALS_PATH|./docker/organizer-reviewer.json (empty fixture)|./.seats-bootstrap/organizer.json (host hash file)|
 
 SEATS_PORT has been replaced by SEATS_HTTP_PORT. APP_URL is independent of the port variable: when changing the external origin, set APP_URL explicitly. Use an origin without a path or trailing slash. Never set TRUSTED_PROXIES to *, **, REMOTE_ADDR or a /0 network: these values are rejected. Do not trust an entire Docker/LAN network just to avoid identifying the actual proxy peer.
 
+## Organizer credential setup (run manually on the NAS)
+
+```sh
+cd /volume1/docker/seats
+sudo sh docker/setup-organizer.sh
+```
+
+The helper asks for an ASCII username and a16..72byte password twice with echo disabled. Use a unique strong password. It generates a bcrypt cost12 hash using the official PHP8.4 CLI image, network disabled for the helper container, and writes `.seats-bootstrap/organizer.json`. No password/hash is printed; the raw password is sent through stdin, never a command argument or environment value. Do not run with shell tracing (`sh -x`/`set -x`). The parent directory is0700 and excluded from both Git and Docker build context; the hash file is0644 so container www-data can read the file bind mount. The parent directory prevents ordinary host users from opening it. The helper refuses to overwrite an existing credential file. No production credential is supplied or created by the AI.
+
+Keep this file outside the public web root and out of Git/backups served over HTTP. Compose mounts it read-only at `/run/seats-organizer.json`; it does not alter database/secrets initialization. An empty/missing/unreadable/malformed file or plaintext password causes503 when protection is enabled. A missing bind source may instead prevent container startup; neither case opens Organizer access. When rotating, prepare a new protected hash file and recreate app so the file bind mount picks up its inode. Never share password/hash/Authorization headers. Basic credentials must be entered in the HTTPS browser challenge, never in a URL.
+
 ## First NAS deployment
 
-In `/volume1/docker/seats`, create a local, untracked `.env` with the non-secret deployment values below. Replace the example domain and configure TRUSTED_PROXIES only after identifying the actual proxy connection peer. Do not copy placeholders for DB passwords or APP_KEY; Compose manages those through the existing persistent secrets volume.
+In `/volume1/docker/seats`, create a local, untracked `.env` with the deployment values below. Replace the example domain and configure TRUSTED_PROXIES only after identifying the actual proxy connection peer. Do not copy placeholders for DB passwords or APP_KEY; Compose manages those through the existing persistent secrets volume.
 
 ```dotenv
 SEATS_BIND_ADDRESS=127.0.0.1
@@ -36,6 +49,8 @@ SEATS_HTTP_PORT=8180
 APP_URL=https://seats.example.com
 SESSION_SECURE_COOKIE=true
 TRUSTED_PROXIES=
+ORGANIZER_PROTECTION_ENABLED=true
+ORGANIZER_CREDENTIALS_PATH=./.seats-bootstrap/organizer.json
 ```
 
 For illustration only, if the app's actual immediate proxy peer is192.0.2.10, use `TRUSTED_PROXIES=192.0.2.10`; do not copy that example as a real NAS address. Docker NAT may present a bridge gateway instead of127.0.0.1. Identify the peer from NAS/container network diagnostics or a controlled, path-free request diagnostic. Do not enable general request/access logging to discover it, because private paths contain credentials. Until the peer is configured, forwarded headers are ignored and IP rate limits can be shared by clients behind the proxy.
@@ -92,15 +107,15 @@ sudo docker compose exec -T app sh docker/test.sh
 
 Use fictional data through the real HTTPS domain and verify:
 
-1. Organizer create redirects to HTTPS organizer detail; copy/preview links are the external HTTPS public URL.
-2. Open the public URL in a separate browser/session; no Organizer navigation. Register and retain the private URL locally.
+1. Without credentials, Organizer listing/create/detail and direct POST/events return401 over HTTPS. Missing config returns503; HTTP does not issue a challenge. Incorrect credentials fail. Enter valid credentials through the browser Basic challenge and verify Organizer creation redirects to HTTPS organizer detail; copy/preview links use the external HTTPS public URL.
+2. Open the public URL in a separate browser/session with no Organizer Authorization header; no Organizer challenge/navigation. Register and retain the private URL locally. Private management and cancellation must work without Organizer credentials.
 3. Public/private form actions, redirects and assets use HTTPS on the external domain, with no localhost/internal host leakage or mixed content.
 4. Session cookie is Secure/HttpOnly/SameSite=Lax; valid form POST works and missing CSRF returns419. Cancel succeeds through the HTTPS proxy with the private token. Do not put tokens in shell history or screenshots.
 5. Private responses include Cache-Control no-store and Referrer-Policy no-referrer; invalid token returns generic404 with private headers.
 6. Proxy client IP is accurate only for configured peers; forged forwarded headers from an untrusted peer do not change it. DSM/upstream logs retain no token paths.
 7. Recreate app and confirm the same key/credentials/data/seed marker without printing secret values.
 
-PHPUnit deployment URL tests do not prove actual NAS networking, certificate, proxy headers, cookies, logging or restart persistence. Those require this deployed acceptance. No production domain or SSH session was supplied to the AI; NAS runtime is NOT RUN.
+PHPUnit deployment URL tests do not prove actual NAS networking, certificate, proxy headers, cookies, logging or restart persistence. Those require this deployed acceptance. No verified current NAS deployment or SSH session is available to the AI; external HTTPS probes were inaccessible through its tool. NAS production runtime remains NOT VERIFIED.
 
 ## Isolated clean installation
 
@@ -120,11 +135,43 @@ For an application-only rollback, deploy the known previous image/revision with 
 
 ## Public deployment limitations and Organizer access
 
-This MVP has no Organizer authentication/ownership authorization. Anyone reaching `/`, `/events/create`, `/organizer/events/{event}` or POST `/events` can inspect Organizer data/create events subject to throttling. Hiding navigation and CSRF are not access control. Email is unverified: another person can use an email first. Private links are bearer credentials; no recovery, account or email delivery exists. File session/cache rate limits target a single app replica.
+Organizer HTTP Basic protection is now implemented and explicitly enabled for public deployments. It covers GET `/`, GET `/events/create`, POST `/events` and GET `/organizer/events/{event}` through one middleware group; any future Organizer-only route belongs in that group. Public event details, attendee registration, private management/cancellation and `/up` remain outside the gate. Invalid/missing Basic credentials return401 with a challenge; missing/invalid credential configuration returns503; insecure Organizer requests return403 without a challenge. Failed auth attempts are limited to10/minute/client IP, then429; configure trusted peer/client IP correctly. Responses are no-store. The gate runs before session/CSRF middleware; valid Basic credentials still require CSRF on writes.
 
-Minimum proposal requiring Developer approval: one HTTP Basic gate (or a tightly scoped VPN/IP gate) applied to all four Organizer route entries, including POST `/events`; leave public event GET, registration POST and token management/cancellation routes available to attendees. A gate protecting only the create page is insufficient. A small route-scoped middleware avoids relying on DSM path rules that may not express every required method. Store any approved credential hash outside Git and require HTTPS. No such gate/authentication has been implemented in this phase. Until this risk is accepted or a gate approved, the deployment is suitable for a controlled assessment/demo, not an unrestricted Organizer service.
+This is one shared Organizer credential, not accounts, event ownership, RBAC or a complete authentication system. All holders have access to all Organizer events. Browsers can cache Basic credentials for the origin; use a separate incognito browser for attendee QA. Reviewer mode explicitly leaves the gate disabled and must not be used for an Internet deployment. Hiding navigation and CSRF alone are not access control. Email remains unverified; private links are bearer credentials with no recovery/email delivery. File session/cache rate limits target one replica.
+
+Developer approved this minimal gate in Phase08. No users table, registration/recovery/login UI or schema/service change was added. Do not expose the deployment before enabling the gate, configuring trusted proxy HTTPS and validating the smoke checklist.
 
 ## References
 
 - [Laravel13 trusted proxies](https://laravel.com/php/docs/13.x/requests#configuring-trusted-proxies)
 - [Laravel13 TrustProxies API](https://api.laravel.com/docs/13.x/Illuminate/Http/Middleware/TrustProxies.html)
+
+## HTTPS tunnel alternative and final smoke commands
+
+If the NAS actually uses Cloudflare Tunnel instead of DSM Reverse Proxy, keep the same app variables, credential setup and public HTTPS requirement. Set APP_URL to the real external HTTPS domain; the tunnel origin may remain HTTP on127.0.0.1:8180 when cloudflared runs on the host. For a containerized tunnel, configure a reachable private origin and firewall/binding accordingly. Trust only the immediate tunnel peer as seen by the app (often Docker gateway), not arbitrary clients or all Cloudflare IP ranges. Ensure the tunnel supplies the correct HTTPS/client headers. No wildcard trust. The same real HTTPS Basic/session/CSRF smoke tests still apply; neither deployment alternative is considered verified by configuration alone.
+
+Do not enable cloudflared debug/request logging or upstream header/body capture. Review Cloudflare cache rules so private/Organizer responses and Authorization requests are never cached; bypass /registrations/* explicitly if custom caching is in use. Review HTTP Logpush/edge logs for private URL retention; no-store and application log settings do not control upstream provider logs. Verify actual responses/log settings rather than assuming them.
+
+After the local.env and hash file are configured and source has been pulled/built, check public health and protected endpoints without printing cookies, tokens or Authorization headers. Replace example domain:
+
+```sh
+curl --silent --show-error --output /dev/null --write-out 'health %{http_code}\n' https://seats.example.com/up
+curl --silent --show-error --output /dev/null --write-out 'organizer %{http_code}\n' https://seats.example.com/
+curl --silent --show-error --output /dev/null --write-out 'create GET %{http_code}\n' https://seats.example.com/events/create
+curl --silent --show-error --output /dev/null --write-out 'create POST %{http_code}\n' --request POST https://seats.example.com/events
+```
+
+Expected health200; Organizer GET/create/direct POST401 when protection and proxy HTTPS are correctly configured.403 means HTTPS is not recognized/canonical origin is wrong;503 means credential config is missing/invalid;429 means wait for the failed-auth limit. These codes are diagnostics, not directions to disable protection. Never use curl -k to bypass certificate validation. Then use the HTTPS browser challenge with correct credentials, create a fictional event, open its public link in a separate incognito browser, register/cancel and inspect secure cookie/CSRF/private headers without sharing the bearer URL. This interactive authenticated/private smoke is not replaced by the anonymous status probes. Report only sanitized PASS/FAIL results, never credentials or private URLs.
+
+For env-only changes on an already built deployment, rebuilding is unnecessary; recreate app with the local.env. Source/Dockerfile changes still require build:
+
+```sh
+sudo docker compose up -d --no-deps --force-recreate --no-build app
+```
+
+If configuration was manually cached, clear it inside the recreated app without dumping config values. Normal reviewer startup does not require this extra command. Recreating app retains database/secrets/storage volumes.
+
+
+## Latest development verification
+
+Developer final development rebuild35.3s/Blade/34MySQLtests250assertionsPASS8.127s. This verifies the packaged gate/UI source in development, not real NAS HTTPS, credential mounting, Apache/proxy Basic challenge, secure sessions or upstream log privacy. Those remain production smoke checks above. No need to repeat completed environment recovery.
