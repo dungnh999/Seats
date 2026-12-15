@@ -1,63 +1,64 @@
 <?php
 namespace App\Http\Middleware;
 
+use App\Services\OrganizerCredentials;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Response;
 
 class OrganizerGate
 {
+    public function __construct(private OrganizerCredentials $credentials) {}
+
     public function handle(Request $request, Closure $next): Response
     {
         if (!config('organizer.enabled')) {
-            return $next($request);
+            return $this->privateResponse($next($request));
         }
-
-        // Never issue a Basic challenge over HTTP, even with a canonical HTTPS URL.
         if (!$request->isSecure() || parse_url((string) config('app.url'), PHP_URL_SCHEME) !== 'https') {
-            return $this->deny('Organizer access requires HTTPS.', 403);
+            return $this->privateResponse(response('Organizer access requires HTTPS.', 403));
         }
-
-        $path = (string) config('organizer.credentials_file');
-        try {
-            $credentials = is_file($path) && is_readable($path)
-                ? json_decode(file_get_contents($path, false, null, 0, 4096), true, 8, JSON_THROW_ON_ERROR)
-                : null;
-        } catch (\JsonException) {
-            $credentials = null;
+        // Logout can invalidate a session even when credentials become unavailable.
+        if ($request->routeIs('logout')) {
+            return $this->privateResponse($next($request));
         }
-        if (!is_array($credentials)) {
-            return $this->deny('Organizer access unavailable.', 503);
+        $credentials = $this->credentials->read();
+        if ($credentials === null) {
+            $this->invalidateAuthentication($request);
+            return $this->privateResponse(response('Organizer sign-in is unavailable.', 503));
         }
-        $user = $credentials['username'] ?? null;
-        $hash = $credentials['password_hash'] ?? null;
-        if (!is_string($user) || $user === '' || !is_string($hash) ||
-            !in_array(password_get_info($hash)['algoName'], ['bcrypt', 'argon2i', 'argon2id'], true)) {
-            return $this->deny('Organizer access unavailable.', 503);
+        $proof = $request->session()->get('organizer_auth');
+        $authenticated = is_string($proof) && hash_equals($this->credentials->fingerprint($credentials), $proof);
+        if (!$authenticated && $request->session()->has('organizer_auth')) {
+            $this->invalidateAuthentication($request);
         }
-
-        $key = 'organizer-basic:'.hash('sha256', (string) $request->ip());
-        if (RateLimiter::tooManyAttempts($key, 10)) {
-            return $this->deny('Too many attempts. Please try again later.', 429)
-                ->header('Retry-After', (string) RateLimiter::availableIn($key));
+        if ($request->routeIs('login', 'login.store')) {
+            if ($authenticated && $request->routeIs('login')) {
+                return $this->privateResponse(redirect()->route('events.index'));
+            }
+            return $this->privateResponse($next($request));
         }
-
-        $validPassword = password_verify((string) $request->getPassword(), $hash);
-        if (!hash_equals($user, (string) $request->getUser()) || !$validPassword) {
-            RateLimiter::hit($key, 60);
-            return $this->deny('Organizer credentials required.', 401)
-                ->header('WWW-Authenticate', 'Basic realm="Seats Organizer", charset="UTF-8"');
+        if (!$authenticated) {
+            if ($request->expectsJson() || !$request->isMethodSafe()) {
+                return $this->privateResponse(response()->json(['message' => 'Please sign in to continue.'], 401));
+            }
+            return $this->privateResponse(redirect()->route('login'));
         }
-
-        RateLimiter::clear($key);
-        $response = $next($request);
-        $response->headers->set('Cache-Control', 'no-store, private');
-        return $response;
+        return $this->privateResponse($next($request));
     }
 
-    private function deny(string $message, int $status): \Illuminate\Http\Response
+    private function invalidateAuthentication(Request $request): void
     {
-        return response($message, $status, ['Cache-Control' => 'no-store, private', 'Referrer-Policy' => 'no-referrer']);
+        if ($request->session()->has('organizer_auth')) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+    }
+
+    private function privateResponse(Response $response): Response
+    {
+        $response->headers->set('Cache-Control', 'no-store, private');
+        $response->headers->set('Referrer-Policy', 'no-referrer');
+        return $response;
     }
 }

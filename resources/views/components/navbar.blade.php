@@ -6,5 +6,8 @@
             </a>
             <a href="{{ route('events.index') }}" @if(request()->routeIs('events.index')) aria-current="page" @endif class="hidden rounded text-sm font-medium text-slate-600 hover:text-indigo-600 sm:block">Events</a>
         </div>
+        @if(config('organizer.enabled') && session()->has('organizer_auth'))
+        <form method="post" action="{{ route('logout') }}" x-data="{submitting:false}" @submit="if(submitting) { $event.preventDefault(); } else { submitting=true; }" @pageshow.window="submitting=false">@csrf<x-button type="submit" variant="secondary" x-bind:disabled="submitting"><span x-show="!submitting">Log out</span><span x-show="submitting" x-cloak>Logging out...</span></x-button></form>
+        @endif
     </nav>
 </header>

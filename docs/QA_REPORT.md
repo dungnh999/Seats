@@ -1,3 +1,30 @@
+# Phase09 final verification - current summary
+
+**CheckpointC PARTIAL / NOT READY FOR SUBMISSION.** Phase09 authorized. No application/source refactor or optional feature added. Full acceptance and blockers: [FINAL_ACCEPTANCE.md](FINAL_ACCEPTANCE.md).
+
+| Check | Result | Actual owner/evidence |
+|---|---|---|
+|Final main build/Blade/MySQL suite|PASS|Developer image35.3s;34tests250assertions8.127s/52.50MB; PHP8.4.28/PHPUnit12.5.48/MySQL8.4.13 REPEATABLE-READ|
+|Current JS controller tests|PASS|AI4tests196.4533ms; clipboard success/rejection/absence and pending duplicate/modal-close guards|
+|Final local browser core|VERIFIED|AI event10 synthetic register/confirmed/cancel/re-register/new link/cancel; two final fixtures left cancelled, no production write|
+|Current responsive matrix|PASS scoped|AI35normal-data cases:5page types+2modals at320/390/768/1024/1440;0overflow/width mismatch/unnamed open dialog|
+|Keyboard/clipboard success|PASS scoped|AI registration Tab/ShiftTab wrap, Escape/focus return; cancellation focus return; actual public clipboard matches event URL|
+|Final screenshots|VERIFIED|9actual local screenshots; management status cropped before token field; cancellation dialog cropped; no raw tokens|
+|Production health/public details|VERIFIED|AI HTTPS/up Application up; public event1 and share link use seats.dungnh.dev; no Organizer navigation on public page|
+|Production Organizer gate|PARTIAL / blocking|Initially old open view. After Developer reported build, new gate returns Organizer access requires HTTPS. Gate present/fail closed, valid Organizer access not yet working|
+|Production request headers/status/logs|NOT RUN current|CLI DNS resolution blocked; browser verified content only. No HTTP header/status numbers inferred from failed curl; private/session/CSRF/Cloudflare logs still require smoke evidence|
+|Image/source/persistence|PARTIAL current|Earlier Developer24baseline helperPASS; final34buildPASS. Current helper output requested, not supplied|
+|Fresh setup|PASS historical / PARTIAL final freshness|Isolated24suite/init/HTTP200 evidence retained, no init/schema/secret changes; fresh34gate project not rerun|
+|Independent cookie context/native clipboard denial/network delay|NOT RUN final browser|Earlier native sessions interrupted. Shared-session browser and4Node tests not relabelled as independent/native proof|
+|Git tracked-file/lock review|VERIFIED scoped|HEAD72f8fd0 and origin/master matched locally; lockfiles committed, no tracked runtime/env/credential files or known secret-pattern matches; not full entropy/history audit|
+
+The API response produced by the gate is a fail-closed deployment issue, not a reason to remove TLS checks or use wildcard proxy trust. Safe NAS config diagnostics were requested. Developer reported commands run but no gateway/config/network-mode output was received. No production credential was entered by AI; valid authenticated production mutations were not run. Actual development time remains awaiting Developer confirmation. Part1 is separate and no personal answers were invented.
+
+See [UI_SCREENSHOTS.md](UI_SCREENSHOTS.md) and [final-ui-matrix.json](final-ui-matrix.json) for fresh UI evidence. The old30-case long-data matrix and Phase07/08 checks below remain historical. A textContent measurement initially included hidden Cancelling text; checking active element identity confirmed the focus trap, with no UI code change.
+
+# Historical Phase08 QA record
+
+The following chronological entries describe earlier states and do not override the Phase09 summary above.
 # Phase08 QA & deployment readiness — 15/12/2026
 
 **IN PROGRESS / NOT READY.** Developer final rebuilt image35.3s, Blade cache and34tests250assertionsPASS8.127s/52.50MB. Organizer action placement and gate priority regressions resolved. Outstanding browser/native and actual NAS production smoke remain unverified; no Phase09 or production PASS.

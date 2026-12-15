@@ -1,62 +1,27 @@
-# Phase 07 — Screenshots thực tế
+# Screenshot evidence
 
-Chụp bằng browser trên ứng dụng Docker đã rebuild. Desktop 1440px, mobile 390px. Private links được mask; không có raw tokens trong ảnh. Ảnh thể hiện các bước lifecycle thực tế; listing/available/full đã được cập nhật trên image cuối.
+## Final local reviewer UI - Phase09
 
+Captured from the real running local application during final review, not generated mockups. Desktop1440px; mobile390px. Organizer navbar is minimal; Create event is in the detail action card. Public pages omit Organizer navigation. Synthetic local QA data only.
 
-## Desktop — Events
+Management status screenshots are intentionally cropped above the private-link field; the cancellation image contains only the dialog. No raw private management token is included. These images do not establish production authentication or independent-cookie behavior.
 
-![Desktop — Events](sandbox:/C:/Users/HUY%20DUNG/Project/Seats/docs/screenshots/desktop-events.jpg)
+| View | Screenshot |
+|---|---|
+|Organizer listing|[final-events-desktop.jpg](screenshots/final-events-desktop.jpg)|
+|Create event|[final-create-desktop.jpg](screenshots/final-create-desktop.jpg)|
+|Organizer detail|[final-organizer-desktop.jpg](screenshots/final-organizer-desktop.jpg)|
+|Public attendee detail|[final-attendee-desktop.jpg](screenshots/final-attendee-desktop.jpg)|
+|Public attendee mobile|[final-attendee-mobile.jpg](screenshots/final-attendee-mobile.jpg)|
+|Registration dialog|[final-registration-modal.jpg](screenshots/final-registration-modal.jpg)|
+|Confirmed status, cropped|[final-confirmed-status.jpg](screenshots/final-confirmed-status.jpg)|
+|Cancellation dialog only|[final-cancellation-modal.jpg](screenshots/final-cancellation-modal.jpg)|
+|Cancelled status, cropped|[final-cancelled-status.jpg](screenshots/final-cancelled-status.jpg)|
 
-## Desktop — Create event
+![Organizer detail](screenshots/final-organizer-desktop.jpg)
 
-![Desktop — Create event](sandbox:/C:/Users/HUY%20DUNG/Project/Seats/docs/screenshots/desktop-create.jpg)
+![Public attendee mobile](screenshots/final-attendee-mobile.jpg)
 
-## Desktop — Event available
+## Earlier evidence
 
-![Desktop — Event available](sandbox:/C:/Users/HUY%20DUNG/Project/Seats/docs/screenshots/desktop-event-available.jpg)
-
-## Desktop — Event full
-
-![Desktop — Event full](sandbox:/C:/Users/HUY%20DUNG/Project/Seats/docs/screenshots/desktop-event-full.jpg)
-
-## Desktop — Registration modal
-
-![Desktop — Registration modal](sandbox:/C:/Users/HUY%20DUNG/Project/Seats/docs/screenshots/desktop-registration-modal.jpg)
-
-## Desktop — Confirmed
-
-![Desktop — Confirmed](sandbox:/C:/Users/HUY%20DUNG/Project/Seats/docs/screenshots/desktop-manage-confirmed.jpg)
-
-## Desktop — Waitlisted
-
-![Desktop — Waitlisted](sandbox:/C:/Users/HUY%20DUNG/Project/Seats/docs/screenshots/desktop-manage-waitlisted.jpg)
-
-## Desktop — Cancelled
-
-![Desktop — Cancelled](sandbox:/C:/Users/HUY%20DUNG/Project/Seats/docs/screenshots/desktop-manage-cancelled.jpg)
-
-## Desktop — Cancellation modal
-
-![Desktop — Cancellation modal](sandbox:/C:/Users/HUY%20DUNG/Project/Seats/docs/screenshots/desktop-cancellation-modal.jpg)
-
-## Desktop — Registration closed
-
-![Desktop — Registration closed](sandbox:/C:/Users/HUY%20DUNG/Project/Seats/docs/screenshots/desktop-event-closed.jpg)
-
-## Mobile — Events
-
-![Mobile — Events](sandbox:/C:/Users/HUY%20DUNG/Project/Seats/docs/screenshots/mobile-events.jpg)
-
-## Mobile — Create event
-
-![Mobile — Create event](sandbox:/C:/Users/HUY%20DUNG/Project/Seats/docs/screenshots/mobile-create.jpg)
-
-## Mobile — Event detail
-
-![Mobile — Event detail](sandbox:/C:/Users/HUY%20DUNG/Project/Seats/docs/screenshots/mobile-event.jpg)
-
-## Mobile — Manage registration
-
-![Mobile — Manage registration](sandbox:/C:/Users/HUY%20DUNG/Project/Seats/docs/screenshots/mobile-manage.jpg)
-
-
+Phase07 desktop/mobile and Phase07B journey screenshots remain under screenshots/. They document earlier UI states and must not be labelled as the current Organizer placement or production gate. The historical30-case matrix is qa-responsive-matrix.json; current35-case normal-data measurements are [final-ui-matrix.json](final-ui-matrix.json). Historical long-title/name coverage is separate from the current normal-data matrix.

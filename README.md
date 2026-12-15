@@ -1,63 +1,95 @@
 # Seats
 
-A Laravel event registration assessment application with limited seats, a FIFO waitlist and automatic promotion. No accounts, email delivery, payments or dashboard.
+Event registration with limited seats, a FIFO waitlist and automatic promotion, built for the MOVIQ CONNECT Fullstack Developer Assessment.
 
-## Run
+**Live demo:** https://seats.dungnh.dev
+
+**Repository:** https://github.com/dungnh999/Seats
+
+Organizer access now uses a dedicated session login at `/login`, reusing the existing external credential file. Public attendees need no account. Deployment of this change and authenticated HTTPS smoke tests are pending; earlier production observations do not verify the new login. Organizer demo credentials are supplied separately, never committed. See [final acceptance](docs/FINAL_ACCEPTANCE.md) for the release gate.
+
+## Features
+
+- Create an event with title, date/time and capacity.
+- Public event information, remaining seats, confirmed attendees and waitlist positions.
+- Register by name/email; the server assigns confirmed or waitlisted status.
+- Cancel through a private management link; the first waiting attendee is promoted automatically when a confirmed seat is released.
+- Register the same email independently across events; active duplicates are rejected within one event.
+- Separate Organizer/Attendee journeys, responsive Blade screens and registration/cancellation dialogs.
+- Configurable Organizer session login/logout for public deployment; no attendee account required.
+
+## Screenshots
+
+![Organizer event detail](docs/screenshots/final-organizer-desktop.jpg)
+
+[Desktop/mobile gallery](docs/UI_SCREENSHOTS.md) includes the actual final local UI and privacy-safe registration status captures. Screenshots are reviewer-mode examples, not proof of production protection.
+
+## Stack
+
+PHP8.4, Laravel13, MySQL8.4 LTS, Eloquent, Blade, Alpine3, Tailwind CSS4, Vite, PHPUnit12 and Docker Compose. Dependencies are pinned by committed composer.lock and package-lock.json.
+
+## Quick start
+
+With Docker and Docker Compose installed, clone the repository and run:
 
 ```sh
+git clone https://github.com/dungnh999/Seats.git
+cd Seats
 docker compose up --build
 ```
 
-Open http://localhost:8080 on the machine running Docker. No manual environment/key/database initialization is needed. Docker builds locked Composer/npm dependencies and frontend assets, initializes MySQL and the separate test database, migrates and seeds demo data. APP_KEY/credentials, database and storage persist across normal rebuild/recreate. Never delete volumes or run migrate:fresh on the application database.
+Open http://localhost:8080 on the Docker host. No manual .env, key generation, migration or seed command is required. Startup initializes persistent random APP_KEY/database credentials, application/test databases, migrations and demo data. Reviewer mode leaves Organizer protection disabled. This default must not be exposed publicly.
 
-Stack: PHP8.4, Laravel13, MySQL8.4 LTS, Blade, Alpine3, Tailwind4, Vite and PHPUnit12. MVC with RegistrationService; no Repository Pattern or business users table.
+Seeds include available, full/waitlisted and started events, plus confirmed, waitlisted and cancelled registrations. Normal restarts/rebuilds retain database, secrets, storage and the seed marker. Do not remove volumes or run migrate:fresh on the application database.
 
-## Organizer and attendee journeys
+Localhost links work only on the machine running Docker. For Synology/Cloudflare Tunnel, port8180, HTTPS, Organizer credentials and safe updates, see [deployment](docs/DEPLOYMENT.md).
 
-Organizer: `/`, `/events/create`, `/organizer/events/{event}`. Creation redirects to Organizer detail; copy/preview always share public `/events/{event}`. Public event and private `/registrations/{token}` pages use an attendee header without Organizer navigation. Detail variants share the same design/components.
-
-**Reviewer mode is open by default; public deployment must enable Organizer HTTP Basic protection.** The approved middleware covers listing/create GET, POST `/events` and Organizer detail. Credentials are stored as a password hash in an external read-only file, never Git. Enabled but misconfigured protection fails closed; HTTPS is required. Public attendee registration/private cancellation remain accessible without Organizer credentials. This shared gate is not accounts, ownership, password recovery or a complete authentication system.
-
-Public lists expose attendee names, never emails/token hashes/private links. Email is unverified and normalized by trim/lowercase. Each registration has its own private bearer link; only a SHA-256 token hash is stored. Save each link with its event name to check status or cancel; no recovery/email lookup exists. Same email can register independently in multiple events. Cancel/promotion affects only that event; re-registration creates a new record/token at the queue tail. My Registrations/account and verified recovery are future improvements only.
-
-Event capacity and status are server-owned. All registration writes lock the event first; cancellation and FIFO promotion commit atomically. Remaining seats and queue position are calculated rather than stored. Active registration/cancellation close at event start. Storage is UTC; input/display is Asia/Ho_Chi_Minh (UTC+7).
-
-## Tests and current evidence
+## Tests and verification
 
 ```sh
-docker compose up --build -d app
-docker compose exec -T app php artisan view:cache
 docker compose exec -T app sh docker/test.sh
+# Optional, requires Node.js on the host:
 node --test tests/ui-behavior.test.mjs
-sh docker/qa-clean-install.sh
+# Optional fresh project/volumes; choose an unused port:
+SEATS_QA_HTTP_PORT=18082 sh docker/qa-clean-install.sh
 ```
 
-The MySQL suite refuses any database except seats_test; keep user data out of it. Concurrency uses independent PHP workers on actual MySQL. The clean-install helper creates a new Compose project with separate volumes on unused port18081 (override with SEATS_QA_HTTP_PORT), retains evidence and never resets existing Seats volumes. Subsequent runs need a different unused port if the previous QA app is still running.
+Tests refuse the application database and use MySQL seats_test with isolated cache. PHPUnit explicitly starts in reviewer mode; authorization tests enable the gate themselves. No SQLite substitutes for MySQL locking/constraints.
 
-Developer accepted the21-test/177-assertion07B baseline in6.638s on PHP8.4.28/MySQL8.4.13 REPEATABLE-READ/PHPUnit12.5.48. AI verified07B desktop/mobile journey separation and event isolation. Current deployment configuration adds3focused regression methods (24total). The first new build failed due to an early config() call; corrected source defers proxy configuration to provider boot. Developer final main build36.6s/Blade cache and24tests191assertionsPASS6.698s; image/source/lockfiles match repository, restart persistence/timezone/debug checks PASS. The fresh isolated project initialized credentials/databases/grants/migrations/seeds/assets successfully, then final rebuilt app passed24/1916.691s and HTTP200 with the same isolated volumes. Intermediate failed runs/corrections remain in QA_REPORT. Real NAS proxy and outstanding browser acceptance are not marked PASS.
+Last Developer-verified baseline before the session-login change: **34 tests, 250 assertions PASS, 8.127s**, PHP8.4.28/PHPUnit12.5.48/MySQL8.4.13 REPEATABLE-READ; Blade cache and frontend image build passed. The session change retains all24 business/deployment/journey tests and replaces Basic-specific tests with21 session tests (45 total; runtime verification pending). AI reran4JavaScript controller tests successfully. Earlier35-case browser and isolated-install evidence remains historical; current results and limitations are in [QA report](docs/QA_REPORT.md).
 
-AI current4Node controller tests PASS, covering clipboard success/denied/unavailable fallback and pending duplicate/modal close behavior. Full Phase08 status/evidence and browser/tool limitations are in [docs/QA_REPORT.md](docs/QA_REPORT.md). The AI shell cannot access Docker Engine; Developer runtime output is attributed separately. Original21tests/assertions are retained. No Final MVP declaration; Phase09 requires explicit Developer approval.
+## Architecture and database
 
-## NAS deployment
+MVC with thin controllers, Form Requests, Eloquent relationships and one RegistrationService. Blade/Alpine manage presentation, modals, copy feedback and pending submissions; server validation and database state remain authoritative.
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Synology Nasdev at `/volume1/docker/seats`, Docker Compose v2.20.1, port8180, HTTPS reverse proxy, persistent volumes, health checks and backup/rollback.
+Two business tables: events and registrations. Registrations belong to events and store status plus a unique SHA-256 cancellation-token hash. MySQL generates active_email for confirmed/waitlisted rows; unique(event_id,active_email) prevents active duplicates while allowing re-registration after cancellation. Foreign keys/check constraints protect capacity, status and cancellation consistency. Remaining seats and waitlist positions are calculated, never stored. [Schema](docs/DATABASE_DESIGN.md) / [technical design](docs/TECHNICAL_DESIGN.md).
 
-Run `sudo sh docker/setup-organizer.sh` interactively on NAS to create the external bcrypt hash file, then configure local untracked `.env`: SEATS_BIND_ADDRESS=127.0.0.1, SEATS_HTTP_PORT=8180, APP_URL=https://your-domain, SESSION_SECURE_COOKIE=true, ORGANIZER_PROTECTION_ENABLED=true, ORGANIZER_CREDENTIALS_PATH=./.seats-bootstrap/organizer.json and an explicit TRUSTED_PROXIES peer allowlist after confirming the actual connection peer. Default reviewer startup stays localhost8080. SEATS_PORT was replaced by SEATS_HTTP_PORT. Wildcard proxy trust is rejected. APP_URL controls canonical links; real proxy/cookie/CSRF/TLS checks are still necessary.
+## Concurrency strategy
 
-After reviewed source has been pushed, normal NAS updates are:
+Every registration/cancellation transaction locks its event row before business reads or registration locks. Confirmed count and duplicate checks run after that lock. Cancellation and promotion of the lowest waitlisted ID commit together; repeated cancellation is a no-op. Tokens are returned only after commit.
 
-```sh
-cd /volume1/docker/seats
-git pull --ff-only
-sudo docker compose config --quiet
-sudo docker compose up --build -d
-sudo docker compose ps -a
-```
+The MySQL race test uses independent PHP processes and a real lock-wait timeout barrier before releasing the competing transaction; it checks exactly one confirmed/one waitlisted result for the last seat. Rollback is tested by injecting failure during promotion. This proves the tested race, not every possible concurrent workload.
 
-These are instructions, not a claim of an executed Git push/NAS deployment. Keep production .env, credentials and backups out of Git. Disable request/access logging at DSM/upstream proxies because private token paths are credentials. MySQL is not published. Localhost URLs are not reachable by outside attendees; use the deployed HTTPS domain. Historical recovery helpers should not be rerun on a healthy deployment.
+## Assumptions, decisions and trade-offs
 
-Current gate regression:10new methods (34total),24existing retained. Developer initial34run had1middleware-order failure; corrected StartSession priority anchor verified34tests250assertionsPASS7.493s after bootstrap copy. Final image rebuild and actual production smoke remain pending. Credential setup must be done privately; no credentials in URLs, command arguments or Git.
+- Capacity1..10000; names up to120characters; event titles up to255. Registration and active cancellation close at event start.
+- Input/display timezone is Asia/Ho_Chi_Minh (UTC+7); timestamps and the MySQL session use UTC.
+- Email is trimmed/lowercased and unverified. Attendee names are public; emails and token hashes are private.
+- Re-registration creates a new record/token at the queue tail. Each event registration has an independent bearer management link; lost links cannot be recovered.
+- Blade/Alpine and a service layer keep the assessment small; no SPA, Repository Pattern or business users table.
+- An event-level lock favors correctness over parallel writes to the same event. File-backed sessions/cache target a single app replica.
+- Production Organizer access uses one shared credential with a bcrypt/Argon hash in an external read-only file and a Laravel server-side session. HTTPS is required; missing credentials fail closed. Login rotates the session ID; logout invalidates it. Changing the username/hash revokes existing sessions on the next Organizer request. This is not per-event ownership or a multi-user account system.
 
-## Latest approved Organizer action placement
+## Known limitations and improvements with more time
 
-Organizer navbar is intentionally minimal. Create event is available on the listing and Organizer Detail action card; public attendee pages omit it. Final rebuilt-image verification PASS Developer: image35.3s, Blade cache,34tests250assertions8.127s/52.50MB on MySQL8.4.13 REPEATABLE-READ. Browser/native and actual NAS smoke remain separate pending checks.
+No email delivery/recovery, accounts, event editing/deletion, payments or dashboard. Unverified emails can be used by someone else; anyone holding a private link can manage that registration. Browser history/clipboard and upstream logs need careful handling. Native clipboard-denial/network-delay and independent-browser-context verification remain incomplete; production protection/logging/session acceptance is still pending.
+
+With more time: complete deployed security/independent-session acceptance first, then consider verified identity/link recovery, shared session/rate-limit storage for multiple replicas and broader concurrent-cancellation/accessibility coverage. These improvements are not implemented features.
+
+## AI usage
+
+AI assisted planning, implementation and tests; Developer review and real execution determined acceptance. [AI usage notes](docs/AI_USAGE.md) document3actual corrections: MySQL initialization environment handling, proving contention with a MySQL timeout barrier, and loading trusted-proxy configuration at the correct Laravel bootstrap stage. Failed/intermediate results are preserved; no production PASS is inferred from unit tests.
+
+## Actual development time
+
+**Not yet confirmed by the Developer.** The project budget is180minutes, including planning, implementation, testing and documentation; Part1 answers are counted separately. Command/test durations above are evidence timings, not total development time.

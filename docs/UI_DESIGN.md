@@ -1,3 +1,7 @@
+## Phase09 status note
+
+Current approved UI: minimal Organizer navbar, Create event on listing/detail action card; attendee layout has no Organizer navigation. Current source shows private link only on authorized management page; final screenshots exclude that token field. Phase09 added no UI behavior changes.35normal-data responsive checks and9actual final captures are indexed in UI_SCREENSHOTS.md; historical mocks/screenshots are not production proof.
+
 # UI và user flow
 
 ## Current approved journey separation —07B

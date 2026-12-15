@@ -1,3 +1,7 @@
+## Phase09 status note
+
+Current status: approved MVP requirements plus07Bjourney and08minimal Basic gate amendments are implemented; Phase09 acceptance is in FINAL_ACCEPTANCE.md. The earlier no-auth scope excludes accounts/ownership/recovery, while the explicitly approved shared Organizer gate is implemented. Only user-provided original-requirements extract is available; no invented recruiter questions or personal answers.
+
 # Requirements — đề xuất chờ Checkpoint A
 
 ## Approved update — Phase07B (15/12/2026)

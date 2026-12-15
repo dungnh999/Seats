@@ -14,9 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 \Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO,
         );
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
-        // Anchor to a default priority entry: CSRF itself is not in that list.
-        // This places the gate ahead of sessions and CSRF without replacing web middleware.
-        $middleware->prependToPriorityList(
+        // Session must exist before authorization; guard mutations before CSRF/controller.
+        $middleware->appendToPriorityList(
             \Illuminate\Session\Middleware\StartSession::class,
             \App\Http\Middleware\OrganizerGate::class,
         );
@@ -24,7 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response) {
             $response->headers->set('Referrer-Policy','no-referrer');
-            if(request()->is('registrations/*') || request()->is('events/*/registrations')) {
+            if(request()->is('registrations/*', 'events/*/registrations', 'login', 'logout', 'organizer/*') ||
+                request()->routeIs('events.index', 'events.create', 'events.store')) {
                 $response->headers->set('Cache-Control','no-store, private');
                 $response->headers->set('X-Robots-Tag','noindex, nofollow');
             }

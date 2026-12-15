@@ -1,3 +1,31 @@
+# AI Usage Notes - submission summary
+
+AI assisted requirements/design, Laravel/Blade implementation and tests. Developer approval and actual execution supplied the runtime acceptance evidence. No personal experience, development time, production credentials or unexecuted result is invented. The chronological journal below preserves intermediate failures; the current acceptance state is in FINAL_ACCEPTANCE.md.
+
+## 1. MySQL initialization environment handling
+
+- **AI implementation:** a custom MySQL init script expected MYSQL_ROOT_PASSWORD_FILE to remain exported when it ran.
+- **Problem / Developer discovery:** the Developer's real WSL startup failed with an unbound variable/ERROR1045. The official image entrypoint consumes the file variable, exports MYSQL_ROOT_PASSWORD and unsets the _FILE variable before custom init scripts.
+- **Correction:** the Developer had corrected the variable to MYSQL_ROOT_PASSWORD by the next source review. AI preserved that correction and added the mounted-secret fallback for commands run later through compose exec. Application secrets/DB design were retained.
+- **Evidence:** Developer's isolated fresh initialization verified application/test databases, app-user grants, migrations and seed data on real MySQL8.4.13. Current34/250suite also passes on MySQL; it is not used as a substitute for fresh-init evidence.
+
+## 2. Proving actual MySQL lock contention
+
+- **AI implementation:** an initial test signal only indicated that a competing query was about to execute.
+- **Problem / review:** AI self-review identified that the signal did not prove MySQL was actually blocking the competing transaction. This was not presented as a Developer-discovered bug.
+- **Correction:** independent PHP workers now coordinate through barriers. The second worker calls the real service with a short innodb_lock_wait_timeout and emits its blocked marker only after MySQL error1205. The parent verifies no second completion/no registration, then releases the first event lock and asserts exactly one confirmed/one waitlisted result.
+- **Developer verification:** the Developer executed the MySQL suite, including this process-based test, on8.4.13/REPEATABLE-READ. Latest rebuilt source:34tests250assertionsPASS8.127s. SQLite/sequential calls are not claimed as row-locking evidence. Other simultaneous cancellation race combinations are not separately proven by this one test.
+
+## 3. Trusted proxies and Laravel bootstrap timing
+
+- **AI implementation:** trusted-proxy configuration was initially read through config() in ApplicationBuilder's early middleware callback.
+- **Problem / Developer discovery:** a real Docker build failed during Composer package:discover because the config repository was not yet bound. Syntax checks had not caught this lifecycle error.
+- **Correction:** the early callback retains only the forwarded-header mask; AppServiceProvider::boot loads the explicit validated proxy allowlist after config is available. Forwarded Host is excluded, arbitrary peers/wildcards are not trusted, and APP_URL controls canonical link origin. No Composer script was disabled to hide the failure.
+- **Evidence:** subsequent Developer builds/Blade compilation passed; deployment tests verify accepted HTTPS/client IP only from configured peers and ignored forged forwarded hosts. Final34/250suite PASS includes these tests. Real Cloudflare Tunnel configuration/session/security remains a separate deployment check; final browser review first found old open Organizer UI, then after Developer rebuild found the new gate failing closed on unrecognized HTTPS. Actual Tunnel peer/session/security acceptance remains pending.
+
+## Historical journal (chronological evidence)
+
+The following entries describe the state at the time they were recorded. Older BLOCKED/PENDING statements and failed runs are retained for traceability and do not override the latest acceptance report.
 # AI usage — nhật ký thực tế
 
 | Ngày | Hoạt động AI thực tế | Rủi ro / đề xuất | Quyết định Developer | Bằng chứng |
@@ -117,3 +145,8 @@ Actual later regression: user removed navbar Create event; final rebuilt34suite 
 ## Final rebuilt-image evidence - Developer execution
 
 Developer supplied actual output after rebuilding final source: seats-app image built35.3s, MySQLhealthy,appstarted,secrets exit0; Blade templates cached; PHPUnit12.5.48/PHP8.4.28/MySQL8.4.13 REPEATABLE-READ:34tests250assertionsPASS,8.127s,52.50MB. This supersedes pending rebuilt-image status and confirms Organizer Detail Create event placement plus gate priority fixes without removing assertions. Earlier failed runs and copied-bootstrap-only PASS remain historical. AI did not run these Docker commands. No source changes after this verification except documentation. Browser/native clipboard/delay/responsive/independent-context checks and actual NAS HTTPS/Basic/session/CSRF/proxy logging smoke still require evidence. No total time or productionPASS/Phase08READY/Phase09 claim.
+
+
+## Phase09 finalization evidence
+
+No application code changed. AI prepared README/submission/acceptance, curated3actual cases, reviewed Git and captured9privacy-safe local screenshots.35normal-data responsive casesPASS; local register/cancel/re-register and keyboard/public-copy checks verified.4Node testsPASS196.4533ms. Initial hidden loading text made exact textContent comparison misleading; active-element identity confirmed focus trapping without changing UI. Developer34/2508.127s is reused as real regression evidence, not rerun by AI. Production HTTPS health/public URL verified; after Developer reported rebuild, Organizer gate fail-closed HTTPS message persists. No production credentials or mutations. Independent/native checks and time confirmation remain missing; no false Final MVP Ready.

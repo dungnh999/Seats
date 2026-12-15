@@ -2,6 +2,9 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{EventController,RegistrationController};
 Route::middleware(\App\Http\Middleware\OrganizerGate::class)->group(function (): void {
+    Route::get('/login',[\App\Http\Controllers\OrganizerSessionController::class,'create'])->name('login');
+    Route::post('/login',[\App\Http\Controllers\OrganizerSessionController::class,'store'])->name('login.store');
+    Route::post('/logout',[\App\Http\Controllers\OrganizerSessionController::class,'destroy'])->name('logout');
     Route::get('/',[EventController::class,'index'])->name('events.index');
     Route::get('/events/create',[EventController::class,'create'])->name('events.create');
     Route::post('/events',[EventController::class,'store'])->middleware('throttle:events')->name('events.store');

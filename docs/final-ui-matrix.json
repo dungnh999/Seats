@@ -1,0 +1,282 @@
+[
+  {
+    "screen": "listing",
+    "requested": 320,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 320
+  },
+  {
+    "screen": "create",
+    "requested": 320,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 320
+  },
+  {
+    "screen": "organizer",
+    "requested": 320,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 320
+  },
+  {
+    "screen": "public",
+    "requested": 320,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 320
+  },
+  {
+    "screen": "registration-modal",
+    "requested": 320,
+    "dialog": true,
+    "dialogNamed": true,
+    "overflow": false,
+    "width": 320
+  },
+  {
+    "screen": "management",
+    "requested": 320,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 320
+  },
+  {
+    "screen": "cancellation-modal",
+    "requested": 320,
+    "dialog": true,
+    "dialogNamed": true,
+    "overflow": false,
+    "width": 320
+  },
+  {
+    "screen": "listing",
+    "requested": 390,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 390
+  },
+  {
+    "screen": "create",
+    "requested": 390,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 390
+  },
+  {
+    "screen": "organizer",
+    "requested": 390,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 390
+  },
+  {
+    "screen": "public",
+    "requested": 390,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 390
+  },
+  {
+    "screen": "registration-modal",
+    "requested": 390,
+    "dialog": true,
+    "dialogNamed": true,
+    "overflow": false,
+    "width": 390
+  },
+  {
+    "screen": "management",
+    "requested": 390,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 390
+  },
+  {
+    "screen": "cancellation-modal",
+    "requested": 390,
+    "dialog": true,
+    "dialogNamed": true,
+    "overflow": false,
+    "width": 390
+  },
+  {
+    "screen": "listing",
+    "requested": 768,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 768
+  },
+  {
+    "screen": "create",
+    "requested": 768,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 768
+  },
+  {
+    "screen": "organizer",
+    "requested": 768,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 768
+  },
+  {
+    "screen": "public",
+    "requested": 768,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 768
+  },
+  {
+    "screen": "registration-modal",
+    "requested": 768,
+    "dialog": true,
+    "dialogNamed": true,
+    "overflow": false,
+    "width": 768
+  },
+  {
+    "screen": "management",
+    "requested": 768,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 768
+  },
+  {
+    "screen": "cancellation-modal",
+    "requested": 768,
+    "dialog": true,
+    "dialogNamed": true,
+    "overflow": false,
+    "width": 768
+  },
+  {
+    "screen": "listing",
+    "requested": 1024,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 1024
+  },
+  {
+    "screen": "create",
+    "requested": 1024,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 1024
+  },
+  {
+    "screen": "organizer",
+    "requested": 1024,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 1024
+  },
+  {
+    "screen": "public",
+    "requested": 1024,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 1024
+  },
+  {
+    "screen": "registration-modal",
+    "requested": 1024,
+    "dialog": true,
+    "dialogNamed": true,
+    "overflow": false,
+    "width": 1024
+  },
+  {
+    "screen": "management",
+    "requested": 1024,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 1024
+  },
+  {
+    "screen": "cancellation-modal",
+    "requested": 1024,
+    "dialog": true,
+    "dialogNamed": true,
+    "overflow": false,
+    "width": 1024
+  },
+  {
+    "screen": "listing",
+    "requested": 1440,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 1440
+  },
+  {
+    "screen": "create",
+    "requested": 1440,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 1440
+  },
+  {
+    "screen": "organizer",
+    "requested": 1440,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 1440
+  },
+  {
+    "screen": "public",
+    "requested": 1440,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 1440
+  },
+  {
+    "screen": "registration-modal",
+    "requested": 1440,
+    "dialog": true,
+    "dialogNamed": true,
+    "overflow": false,
+    "width": 1440
+  },
+  {
+    "screen": "management",
+    "requested": 1440,
+    "dialog": false,
+    "dialogNamed": false,
+    "overflow": false,
+    "width": 1440
+  },
+  {
+    "screen": "cancellation-modal",
+    "requested": 1440,
+    "dialog": true,
+    "dialogNamed": true,
+    "overflow": false,
+    "width": 1440
+  }
+]

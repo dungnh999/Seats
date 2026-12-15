@@ -1,3 +1,7 @@
+## Phase09 status note
+
+Current implemented design: approved Laravel/MySQL stack, explicit Organizer/public routes, event-first RegistrationService, minimal08HTTP Basic gate. Phase09 verification/documentation only. Early proposed-stack/setup statements below are historical; lockfiles/runtime/current acceptance are authoritative.
+
 # Technical design — chưa implementation
 
 ## Approved07B adjustment — current implementation

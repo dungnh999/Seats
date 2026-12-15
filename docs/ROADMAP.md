@@ -1,3 +1,7 @@
+## Phase09 status note
+
+Phase09 finalization now authorized; stop at CheckpointC, no Phase10. Project budget180minutes includes planning/setup/implementation/QA/docs, Part1 separate per latest Developer direction. Actual total not yet confirmed; do not confuse budget/command runtimes with actual time. Current blockers and acceptance in FINAL_ACCEPTANCE.md.
+
 # Roadmap
 
 | Phase | Deliverable | Budget phút | Gate |

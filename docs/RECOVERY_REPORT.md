@@ -1,3 +1,7 @@
+## Phase09 status note
+
+Recovery/CheckpointB is closed and historical; do not rerun recovery on healthy environments. Current Phase09 acceptance is FINAL_ACCEPTANCE.md. Production Cloudflare Tunnel HTTPS recognition is an environment/proxy acceptance issue, not authorization to reset volumes or change the database.
+
 # Checkpoint B — APPROVED; Phase07 frontend review
 
 Backend/security acceptance closed by Developer: private200 no-store/no-referrer; invalid404 private headers; real CSRF419; captured runtime logs had no scanned secrets/token paths/email; Apache access logging disabled. Image/source consistency, key/data/seed/migration persistence and UTC/+00:00 timezone PASS. Do not repeat recovery.

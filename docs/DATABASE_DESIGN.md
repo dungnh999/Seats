@@ -1,3 +1,7 @@
+## Phase09 status note
+
+Approved implemented schema; MySQL8.4constraints verified in Developer suites. Phase09 makes no schema/model/service changes. See FINAL_ACCEPTANCE.md for current evidence and deployment limitations.
+
 # Database và Eloquent — chờ duyệt
 
 MySQL 8.4 LTS, InnoDB; utf8mb4 cho văn bản. Hai bảng nghiệp vụ; không users/waitlists. Hạ tầng session/cache/file rate-limit không phải bảng nghiệp vụ. Không lưu seats_left hoặc waitlist_position.
