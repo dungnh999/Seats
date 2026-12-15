@@ -53,6 +53,25 @@ class RegistrationService
             return $r;
         },3);
     }
+    public function updateEvent(int $eventId, array $data): Event
+    {
+        return DB::transaction(function () use ($eventId, $data) {
+            $event=Event::whereKey($eventId)->lockForUpdate()->firstOrFail();
+            if(now()->greaterThanOrEqualTo($event->starts_at)) throw ValidationException::withMessages(['event'=>'Started events cannot be edited.']);
+            $confirmed=$event->confirmedRegistrations()->count();
+            if($data['capacity']<$confirmed) throw ValidationException::withMessages(['capacity'=>'Capacity cannot be lower than the confirmed attendee count.']);
+            $oldCapacity=$event->capacity;
+            $event->fill($data)->save();
+            if($event->capacity>$oldCapacity) {
+                $available=$event->capacity-$confirmed;
+                foreach($event->waitlistedRegistrations()->lockForUpdate()->limit($available)->get() as $registration) {
+                    $registration->status=RegistrationStatus::Confirmed;
+                    $registration->save();
+                }
+            }
+            return $event;
+        },3);
+    }
     public function position(Registration $r): ?int
     {
         return $r->status===RegistrationStatus::Waitlisted ? Registration::where('event_id',$r->event_id)->waitlisted()->where('id','<',$r->id)->count()+1 : null;

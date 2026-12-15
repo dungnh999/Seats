@@ -1,3 +1,11 @@
+## Event editing enhancement — current review
+
+AI: MySQL 8.4.13 / REPEATABLE-READ, PHP 8.4.28: 55 tests, 475 assertions PASS in 11.101s; Blade cache, Vite build, PHP syntax, 4 JS tests và git diff --check PASS. Desktop 1440 và mobile 390: không overflow; mobile save/promotion và preview thực hiện trên seed data. Default clean install thất bại trên Mac do quyền thực thi bind-mounted MySQL init script; suite chạy trên isolated project với test-only image workaround, không tuyên bố clean install mặc định PASS. Chi tiết và failure đầu tiên tại PROGRESS. Thời gian bổ sung chưa được Developer xác nhận.
+
+## Latest Phase 09 review
+
+Developer reports rebuilt image/Blade PASS and 45 MySQL tests, 404 assertions PASS in 8.874s. AI ran 4 JS tests PASS; Docker daemon unavailable for independent MySQL/build rerun. AI curl observed HTTPS `/up` 200, guest Organizer redirects to `/login`, login and public event 200, and Secure session cookie with HttpOnly and SameSite=Lax. Python default client received 403 on the same URLs; investigate the discrepancy. Authenticated flows, current deployment identity, persistence and log privacy remain unverified. See [FINAL_ACCEPTANCE.md](FINAL_ACCEPTANCE.md); the previous summary below is historical.
+
 # Phase09 final verification - current summary
 
 **CheckpointC PARTIAL / NOT READY FOR SUBMISSION.** Phase09 authorized. No application/source refactor or optional feature added. Full acceptance and blockers: [FINAL_ACCEPTANCE.md](FINAL_ACCEPTANCE.md).

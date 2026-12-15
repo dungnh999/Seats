@@ -1,3 +1,7 @@
+## Event editing enhancement
+
+Developer yêu cầu edit event/capacity với FIFO và event-first lock. AI triển khai, thêm test và cập nhật tài liệu; lỗi helper test ép 1.5 thành integer được phát hiện trong lần chạy đầu và sửa trước full suite 55/475 PASS. Developer chưa được ghi nhận đã review hoặc chạy test cho thay đổi này. Thời gian bổ sung chưa được Developer xác nhận. Không bịa Developer action.
+
 # AI Usage Notes - submission summary
 
 AI assisted requirements/design, Laravel/Blade implementation and tests. Developer approval and actual execution supplied the runtime acceptance evidence. No personal experience, development time, production credentials or unexecuted result is invented. The chronological journal below preserves intermediate failures; the current acceptance state is in FINAL_ACCEPTANCE.md.

@@ -1,3 +1,7 @@
+## Event editing enhancement
+
+GET edit và PUT update nằm sau OrganizerGate. StoreEventRequest dùng chung validation; RegistrationService khóa event trước, kiểm tra event chưa bắt đầu và đếm confirmed sau lock, reject capacity thấp hơn confirmed, cập nhật event và lock/promote FIFO trong cùng transaction. Register/cancel/update cùng khóa event trước để serialize. Preview dùng snapshot và không quyết định mutation. Không thay schema, token hay URL.
+
 ## Phase09 status note
 
 Current implemented design: approved Laravel/MySQL stack, explicit Organizer/public routes, event-first RegistrationService, minimal08HTTP Basic gate. Phase09 verification/documentation only. Early proposed-stack/setup statements below are historical; lockfiles/runtime/current acceptance are authoritative.

@@ -1,6 +1,10 @@
+## Approved event editing enhancement
+
+Organizer có thể sửa title, date, time và capacity trước khi event bắt đầu. Capacity không thấp hơn số confirmed hiện tại; tăng capacity tự promote FIFO đến khi hết chỗ hoặc waitlist. Link public/private không đổi. Form preview chỉ tham khảo; server kiểm tra lại trong transaction. Route edit/update dùng Organizer gate, CSRF; reviewer mode giữ nguyên. Không đổi schema, credentials hoặc auth architecture.
+
 ## Phase09 status note
 
-Current status: approved MVP requirements plus07Bjourney and08minimal Basic gate amendments are implemented; Phase09 acceptance is in FINAL_ACCEPTANCE.md. The earlier no-auth scope excludes accounts/ownership/recovery, while the explicitly approved shared Organizer gate is implemented. Only user-provided original-requirements extract is available; no invented recruiter questions or personal answers.
+Current status: approved MVP requirements plus 07B journey and Organizer session authentication amendments are implemented; Phase09 acceptance is in FINAL_ACCEPTANCE.md. The earlier no-auth scope excludes accounts/ownership/recovery, while the explicitly approved shared Organizer gate is implemented. Only user-provided original-requirements extract is available; no invented recruiter questions or personal answers.
 
 # Requirements — đề xuất chờ Checkpoint A
 
@@ -17,7 +21,7 @@ Copy Event Link và Preview luôn dùng public `/events/{event}`. Hai layout dù
 
 Cùng normalized email được đăng ký nhiều events độc lập. Chỉ cấm trùng active trong cùng event bằng unique(event_id,active_email). Mỗi registration có token riêng; hủy/FIFO/đăng ký lại chỉ ảnh hưởng event tương ứng. Management page yêu cầu lưu link riêng với tên từng event; link dùng xem trạng thái/hủy, không phụ thuộc session đã đăng ký.
 
-Organizer access limitation: không auth/ownership check trong MVP; ai biết Organizer URL vẫn mở được. Navigation/layout separation không phải authorization. My Registrations theo account, email recovery và account recovery là future improvements; không email lookup khi chưa xác minh identity.
+Historical 07B limitation before the Organizer gate: không auth/ownership check; ai biết Organizer URL vẫn mở được. Navigation/layout separation không phải authorization. My Registrations theo account, email recovery và account recovery là future improvements; không email lookup khi chưa xác minh identity.
 
 ## Nguồn và phạm vi
 

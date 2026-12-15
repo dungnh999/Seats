@@ -1,3 +1,7 @@
+## Event editing enhancement
+
+Organizer detail có Edit event khi event chưa bắt đầu; attendee detail không có action. Form dùng chung trường và style create, hiện current capacity/confirmed/waitlist và preview promotion theo capacity; preview có thể cũ, server kiểm tra lại. Validation hiện trên form, thành công trở về organizer detail với thông báo.
+
 ## Phase09 status note
 
 Current approved UI: minimal Organizer navbar, Create event on listing/detail action card; attendee layout has no Organizer navigation. Current source shows private link only on authorized management page; final screenshots exclude that token field. Phase09 added no UI behavior changes.35normal-data responsive checks and9actual final captures are indexed in UI_SCREENSHOTS.md; historical mocks/screenshots are not production proof.

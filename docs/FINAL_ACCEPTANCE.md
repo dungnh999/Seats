@@ -1,4 +1,41 @@
+> Event editing was subsequently authorized and implemented for review. The earlier acceptance and 45-test evidence below predate that change; see [PROGRESS.md](PROGRESS.md) for current QA.
+
 # Checkpoint C - final acceptance report
+
+## Current review — 15 December 2026
+
+**PARTIAL: not ready for submission.** Developer reports current rebuilt image and Blade cache passed, with **45 MySQL tests / 404 assertions PASS in 8.874s**. AI independently ran 4 JavaScript tests successfully (109 ms); Docker daemon was unavailable for a MySQL or build rerun. The 34/250 baseline below is historical. No application source was changed in this review.
+
+AI read-only HTTPS checks with curl: `/up` 200; `/` and `/events/create` 302 to canonical `/login`; `/login` and `/events/1` 200. Login had `no-store`, `no-referrer`, and two cookies with Secure and SameSite=Lax; the session cookie also had HttpOnly. Values were not recorded. Python's default HTTP client received 403 on the same paths, a client-specific discrepancy to investigate. These checks supersede the earlier Organizer HTTPS rejection for the curl client; they do not verify login, logout or proxy configuration.
+
+| Production item | Current evidence / status |
+|---|---|
+|Health, public event, guest access | AI curl checks above; scoped PASS |
+|HTTPS, secure cookies | AI response checks above; production trusted-proxy configuration and spoofed-header rejection unverified |
+|Organizer login/logout | NOT RUN with credentials; Developer smoke required |
+|Private management, registration, FIFO, duplicate and cross-event email | NOT RUN in production; Developer smoke required with synthetic data |
+|Database persistence and production source/image identity | NOT RUN for current deployed version |
+|Sensitive data in responses and app/Tunnel/edge logs | NOT RUN for current deployment; review privately without sharing values |
+|Correct production URLs | Guest redirects and event URL observed on canonical HTTPS origin; authenticated/private links not checked |
+
+### Current requirements traceability
+
+Statuses reflect the Developer-reported 45/404 MySQL suite, not a production workflow claim. This maps the supplied requirements extract, not an independently supplied original assessment.
+
+| Requirement | Implementation | Relevant tests / evidence | Status |
+|---|---|---|---|
+|Create title, date, time, capacity | [EventController](../app/Http/Controllers/EventController.php), [StoreEventRequest](../app/Http/Requests/StoreEventRequest.php) | [RegistrationTest](../tests/Feature/RegistrationTest.php): creation and validation | PASS, Developer-reported suite |
+|Event details | EventController, [show view](../resources/views/events/show.blade.php) | [JourneySeparationTest](../tests/Feature/JourneySeparationTest.php); AI public GET 200 | PASS, scoped |
+|Remaining seats and confirmed list | [Event model](../app/Models/Event.php), show view | RegistrationTest lifecycle and public projection | PASS, Developer-reported suite |
+|Waitlist and position | [RegistrationService](../app/Services/RegistrationService.php), [Registration model](../app/Models/Registration.php) | RegistrationTest FIFO and positions | PASS, Developer-reported suite |
+|Name/email registration and automatic status | [RegistrationController](../app/Http/Controllers/RegistrationController.php), RegistrationService | RegistrationTest capacity, validation and client status | PASS, Developer-reported suite |
+|Attendee cancellation | RegistrationController, RegistrationService | RegistrationTest token, lifecycle and repeated cancellation | PASS, Developer-reported suite |
+|Automatic FIFO promotion | RegistrationService | RegistrationTest FIFO and rollback; [ConcurrencyTest](../tests/Integration/ConcurrencyTest.php) last-seat contention | PASS, Developer-reported suite |
+
+## Historical acceptance report
+
+The following records earlier evidence and is superseded where it conflicts with the current review above.
+
 
 Date:15December2026 (Asia/Bangkok). Phase09 finalization authorized. **PARTIAL: not FINAL MVP READY FOR SUBMISSION.** The application and submission documents are prepared for Developer review, with blocking deployment/verification items below. No Phase10/optional feature work.
 

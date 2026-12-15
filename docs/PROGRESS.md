@@ -1,3 +1,23 @@
+# Event editing enhancement — implementation and QA
+
+Developer authorized focused event editing and capacity management, superseding the earlier Phase 09 stop for this work only. Added Organizer-only edit/update, shared form fields, transactional event-first capacity checks and FIFO promotion, advisory impact preview, and targeted MySQL tests including independent-process contention. Existing URLs, credentials, schema and auth architecture retained. No deployment or Phase 10 work.
+
+AI verification: PHP syntax and git diff --check PASS; host Vite build and 4 JS tests PASS; rebuilt isolated app image and Blade cache PASS. MySQL 8.4.13 REPEATABLE-READ / PHP 8.4.28 / PHPUnit 12.5.48: **55 tests, 475 assertions PASS in 11.101s**. The first run was 55/465 with one failure because the new test helper cast fractional input to integer; corrected the helper and rebuilt, retaining the assertion. Independent processes verified MySQL lock timeout before registration/cancellation proceeded after the update. Earlier Developer 45/404 evidence predates this enhancement.
+
+Default clean-install attempt on this Mac failed: bind-mounted MySQL init script could not execute (permission denied). A separate isolated project with a test-only MySQL image copied the identical script with executable permissions; it enabled the suite but is not an unmodified clean-install PASS. A first image workaround sourced the script and failed on an unbound entrypoint variable; it was superseded by the executable image workaround. All isolated volumes retained; no existing data touched.
+
+AI browser on isolated seeded data: edit form at 1440 and 390 widths had no horizontal overflow; capacity preview reflected one promotion; mobile save changed capacity 1 to 3, confirmed 1 to 2 and waitlist 1 to 0 with success message. This is scoped local reviewer-mode evidence, not production or authenticated browser acceptance. Additional implementation time awaits Developer confirmation. Stop for Developer review.
+
+# Phase 09 — Checkpoint C review, 15 December 2026
+
+**PARTIAL — not ready for submission.** Developer reports current rebuilt image and Blade cache PASS; 45 MySQL tests / 404 assertions PASS in 8.874s. AI ran 4 JavaScript tests PASS (109 ms); Docker daemon unavailable for independent MySQL/build execution. Historical 34/250/8.127s remains Developer evidence for the preceding version.
+
+AI read-only curl: `/up` 200, `/` and `/events/create` 302 to canonical `/login`, `/login` and `/events/1` 200. Login response has no-store/no-referrer; session cookie Secure, HttpOnly, SameSite=Lax. Python default client got 403 for these endpoints; investigate. No credentials, cookie values or private links recorded. Earlier production HTTPS gate failure is superseded for curl, not proof of authenticated acceptance.
+
+Current requirements traceability and production status: [FINAL_ACCEPTANCE.md](FINAL_ACCEPTANCE.md). README and submission updated for current session authentication and evidence; [PART_1.md](PART_1.md) has placeholders pending original questions and confirmed personal input; [PRODUCT_ROADMAP.md](PRODUCT_ROADMAP.md) is planning only. AI usage retains three evidence-backed corrections. Reviewed tracked lockfiles, ignore files, examples, history and scoped debug/secret patterns; no comprehensive history/entropy audit claimed. No source, schema, deployment configuration, release tag or remote changed.
+
+Blocking review items: authenticated login/logout and production core/security/privacy smoke, production persistence and source/image identity, client-specific 403 assessment, original Part 1 questions and actual development time. Historical clean install predates session login. Review final changes, confirm reviewer access and privately provide credentials; recommend tag `v1.0.0-assessment` only after blocking checks pass and Developer approval. Stop at Checkpoint C; no Phase 10.
+
 # Progress - Phase09 / CheckpointC
 
 Current status: final documentation/submission draft completed for Developer review; CheckpointC PARTIAL, NOT READY FOR SUBMISSION. Phase09 explicitly approved. No Phase10, business/frontend refactor, recovery or optional features.

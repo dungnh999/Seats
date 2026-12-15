@@ -1,3 +1,7 @@
+## Event editing enhancement tests
+
+EventUpdateTest bao phủ update, FIFO promotion, tăng vượt waitlist, giảm capacity bằng/dưới confirmed, validation, started event, rollback, link, event isolation, guest authorization và CSRF. EventUpdateConcurrencyTest dùng process MySQL độc lập và timeout 1205 khi event bị khóa trước khi chạy update cùng register/cancel. Cần chạy full suite MySQL, build, Blade và UI desktop/mobile; các test mới không phải bằng chứng PASS khi chưa chạy.
+
 ## Phase09 status note
 
 Latest accepted rebuilt suite:34methods250assertionsPASS8.127s Developer;4JS testsPASS196.4533ms AI. Phase09 local core/35responsive/keyboard/public-copy verification passed. No application/test assertion change in finalization. Production Tunnel/gate/session/logging and independent/native checks remain separately classified in FINAL_ACCEPTANCE.md.

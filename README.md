@@ -6,11 +6,11 @@ Event registration with limited seats, a FIFO waitlist and automatic promotion, 
 
 **Repository:** https://github.com/dungnh999/Seats
 
-Organizer access now uses a dedicated session login at `/login`, reusing the existing external credential file. Public attendees need no account. Deployment of this change and authenticated HTTPS smoke tests are pending; earlier production observations do not verify the new login. Organizer demo credentials are supplied separately, never committed. See [final acceptance](docs/FINAL_ACCEPTANCE.md) for the release gate.
+Organizer access now uses a dedicated session login at `/login`, reusing the existing external credential file. Public attendees need no account. The live login page and guest redirects are reachable over HTTPS; authenticated production smoke tests remain pending. Organizer demo credentials are supplied separately, never committed. See [final acceptance](docs/FINAL_ACCEPTANCE.md) for the release gate.
 
 ## Features
 
-- Create an event with title, date/time and capacity.
+- Create and edit an event with title, date/time and capacity before it starts; increasing capacity promotes the waitlist in FIFO order.
 - Public event information, remaining seats, confirmed attendees and waitlist positions.
 - Register by name/email; the server assigns confirmed or waitlisted status.
 - Cancel through a private management link; the first waiting attendee is promoted automatically when a confirmed seat is released.
@@ -54,9 +54,9 @@ node --test tests/ui-behavior.test.mjs
 SEATS_QA_HTTP_PORT=18082 sh docker/qa-clean-install.sh
 ```
 
-Tests refuse the application database and use MySQL seats_test with isolated cache. PHPUnit explicitly starts in reviewer mode; authorization tests enable the gate themselves. No SQLite substitutes for MySQL locking/constraints.
+Capacity, FIFO, rollback, event isolation and independent-process MySQL contention tests target the core correctness risks. Authorization and URL tests cover access and proxy boundaries. Tests refuse the application database and use MySQL seats_test with isolated cache. PHPUnit explicitly starts in reviewer mode; authorization tests enable the gate themselves. No SQLite substitutes for MySQL locking/constraints.
 
-Last Developer-verified baseline before the session-login change: **34 tests, 250 assertions PASS, 8.127s**, PHP8.4.28/PHPUnit12.5.48/MySQL8.4.13 REPEATABLE-READ; Blade cache and frontend image build passed. The session change retains all24 business/deployment/journey tests and replaces Basic-specific tests with21 session tests (45 total; runtime verification pending). AI reran4JavaScript controller tests successfully. Earlier35-case browser and isolated-install evidence remains historical; current results and limitations are in [QA report](docs/QA_REPORT.md).
+Before the event-edit enhancement, Developer reported the rebuilt image and Blade cache passed, with **45 MySQL tests, 404 assertions PASS in 8.874s** (PHP 8.4.28, PHPUnit 12.5.48, MySQL 8.4.13 REPEATABLE-READ). After the enhancement, AI ran **55 MySQL tests, 475 assertions PASS in 11.101s**, plus 4 JavaScript tests. The isolated MySQL run required a test-only image workaround for a Mac bind-mount script permission failure; the default clean install did not pass on that host. Earlier clean-install evidence predates session login. See [QA report](docs/QA_REPORT.md).
 
 ## Architecture and database
 
@@ -66,7 +66,7 @@ Two business tables: events and registrations. Registrations belong to events an
 
 ## Concurrency strategy
 
-Every registration/cancellation transaction locks its event row before business reads or registration locks. Confirmed count and duplicate checks run after that lock. Cancellation and promotion of the lowest waitlisted ID commit together; repeated cancellation is a no-op. Tokens are returned only after commit.
+Every registration/cancellation transaction locks its event row before business reads or registration locks. Confirmed count and duplicate checks run after that lock. Event updates lock the event, recount confirmed registrations, reject capacity below that count and promote the oldest waiting registrations atomically when capacity increases. Cancellation and promotion of the lowest waitlisted ID commit together; repeated cancellation is a no-op. Tokens are returned only after commit.
 
 The MySQL race test uses independent PHP processes and a real lock-wait timeout barrier before releasing the competing transaction; it checks exactly one confirmed/one waitlisted result for the last seat. Rollback is tested by injecting failure during promotion. This proves the tested race, not every possible concurrent workload.
 
@@ -82,9 +82,13 @@ The MySQL race test uses independent PHP processes and a real lock-wait timeout 
 
 ## Known limitations and improvements with more time
 
-No email delivery/recovery, accounts, event editing/deletion, payments or dashboard. Unverified emails can be used by someone else; anyone holding a private link can manage that registration. Browser history/clipboard and upstream logs need careful handling. Native clipboard-denial/network-delay and independent-browser-context verification remain incomplete; production protection/logging/session acceptance is still pending.
+No email delivery/recovery, individual accounts, event deletion, payments or dashboard. Unverified emails can be used by someone else; anyone holding a private link can manage that registration. Browser history/clipboard and upstream logs need careful handling. Native clipboard-denial/network-delay and independent-browser-context verification remain incomplete; authenticated production workflows and log privacy acceptance are pending.
 
 With more time: complete deployed security/independent-session acceptance first, then consider verified identity/link recovery, shared session/rate-limit storage for multiple replicas and broader concurrent-cancellation/accessibility coverage. These improvements are not implemented features.
+
+## Selected extra feature
+
+Event editing and capacity management was selected to let organizers correct event details and offer more seats without breaking the waitlist. Organizer session protection is retained to restrict public deployment access; reviewer mode leaves protection disabled by default. The shared credential has no individual accounts or per-event ownership.
 
 ## AI usage
 
@@ -92,4 +96,4 @@ AI assisted planning, implementation and tests; Developer review and real execut
 
 ## Actual development time
 
-**Not yet confirmed by the Developer.** The project budget is180minutes, including planning, implementation, testing and documentation; Part1 answers are counted separately. Command/test durations above are evidence timings, not total development time.
+**Not yet confirmed by the Developer, including the additional event-edit implementation time.** The project budget is180minutes, including planning, implementation, testing and documentation; Part1 answers are counted separately. Command/test durations above are evidence timings, not total development time.

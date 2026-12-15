@@ -9,12 +9,7 @@
         <form method="post" action="{{ route('events.store') }}" class="p-6 sm:p-8" x-data="{submitting:false}" @submit="if(submitting) { $event.preventDefault(); } else { submitting=true; }" @pageshow.window="submitting=false">
             @csrf
             <x-validation-errors />
-            <div class="space-y-6">
-                <x-form-field name="title" label="Event title" placeholder="e.g. Design & coffee meetup" maxlength="255" autocomplete="off" />
-                <div class="grid gap-6 sm:grid-cols-2"><x-form-field name="date" label="Event date" type="date" /><x-form-field name="time" label="Event time (UTC+7)" type="time" /></div>
-                <p class="flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500"><x-icon name="clock" class="size-4" />Dates and times use Asia/Ho_Chi_Minh (UTC+7).</p>
-                <x-form-field name="capacity" label="Capacity" type="number" min="1" max="10000" step="1" placeholder="e.g. 20" help="How many people can join? Any additional registrations will enter the waitlist." />
-            </div>
+            @include('events._fields')
             <div class="mt-8 flex flex-col-reverse justify-end gap-3 border-t border-slate-100 pt-6 sm:flex-row"><x-button :href="route('events.index')" variant="secondary">Cancel</x-button><x-button type="submit" :disabled="false" x-bind:disabled="submitting"><span x-show="!submitting">Create event</span><span x-show="submitting" x-cloak>Creating event…</span><x-icon name="arrow" class="size-4" /></x-button></div>
         </form>
     </section>
