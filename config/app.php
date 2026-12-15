@@ -1,0 +1,2 @@
+<?php
+return ['name'=>'Seats','env'=>env('APP_ENV','production'),'debug'=>(bool)env('APP_DEBUG',false),'url'=>env('APP_URL','http://localhost:8080'),'timezone'=>'UTC','display_timezone'=>'Asia/Ho_Chi_Minh','locale'=>'en','fallback_locale'=>'en','faker_locale'=>'en_US','key'=>env('APP_KEY') ?: (is_readable('/run/seats/app-key') ? trim(file_get_contents('/run/seats/app-key')) : null),'cipher'=>'AES-256-CBC','maintenance'=>['driver'=>'file']];

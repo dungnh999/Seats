@@ -1,0 +1,2 @@
+@props(['title','description'])
+<div class="px-6 py-12 text-center"><span class="mx-auto mb-4 flex size-12 items-center justify-center rounded-lg bg-slate-100 text-slate-400"><x-icon name="users" /></span><h3 class="text-sm font-semibold text-slate-700">{{ $title }}</h3><p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">{{ $description }}</p>@if($slot->isNotEmpty())<div class="mt-6">{{ $slot }}</div>@endif</div>

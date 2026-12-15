@@ -1,0 +1,2 @@
+<?php
+return ['default'=>'mysql','connections'=>['mysql'=>['driver'=>'mysql','host'=>env('DB_HOST','mysql'),'port'=>env('DB_PORT',3306),'database'=>env('DB_DATABASE','seats'),'username'=>env('DB_USERNAME','seats'),'password'=>env('DB_PASSWORD') ?: (is_readable('/run/seats/db-password') ? trim(file_get_contents('/run/seats/db-password')) : null),'unix_socket'=>'','charset'=>'utf8mb4','collation'=>'utf8mb4_unicode_ci','prefix'=>'','strict'=>true,'engine'=>'InnoDB','timezone'=>'+00:00']], 'migrations'=>['table'=>'migrations','update_date_on_publish'=>true]];

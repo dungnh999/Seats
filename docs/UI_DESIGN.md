@@ -1,0 +1,34 @@
+# UI và user flow
+
+Đề xuất 4 screens + 2 modals, không dashboard/sidebar. UI English. Light: indigo #4F46E5, background #F8FAFC, surface #FFFFFF, text #0F172A/#64748B, border #E2E8F0, success #16A34A, warning #D97706, danger #DC2626; rounded-lg, system font, SVG inline. Assets phục vụ cùng origin.
+
+Header: Seats (về /), Events, Create event. Container max-width khoảng 1120px, spacing 8/16/24/32; mobile 16px, desktop 24px; focus ring rõ, label gắn input, lỗi có text và aria-describedby, không chỉ dựa màu.
+
+| Screen | Layout / dữ liệu | States và hành động |
+|---|---|---|
+| SCR-01 `/` | Events + Create event; cards title, date có timezone, capacity, remaining, badge, View details. Pagination đơn giản nếu nhiều event. | Empty với Create your first event; Available; Full; Registration closed ưu tiên khi đã bắt đầu. |
+| SCR-02 `/events/create` | Form một cột max-width 640px: title, date, time, capacity; helper timezone; Cancel, Create event. | Preserve input khi lỗi; lỗi từng field; disable double submit; redirect detail khi thành công. |
+| SCR-03 `/events/{event}` | Title + date + Copy event link; stats capacity/confirmed/remaining/waitlist; progress; desktop danh sách trái, action card phải; mobile xếp dọc. | Reserve a seat / Join waitlist / Registration closed; lists chỉ tên, waitlist position, empty state; 404 event không tồn tại. |
+| SCR-04 `/registrations/{token}` | Event info, attendee name, status card, current position nếu chờ, readonly private URL, Copy management link; Back to event. | Confirmed xanh; Waitlisted vàng; Cancelled trung tính; Save this private link; không nút hủy nếu cancelled/started. Invalid token 404 chung. |
+| MOD-01 | Full name, Email address; Cancel; Confirm registration / Join waitlist. | Backend quyết status thực tế dù trang cũ; duplicate lỗi chung không cung cấp management link cũ; validation mở lại modal; success redirect management. |
+| MOD-02 | Confirmed: You will release your seat; Waitlisted: You will leave the waitlist. | Keep my spot; Yes, cancel registration. POST CSRF; redirect lại management; lỗi closed hiển thị rõ. |
+
+Modals: role dialog, aria-modal, accessible title, focus trap và trả focus về trigger, Escape/overlay đóng khi chưa submit; nút disabled và Submitting… khi đang gửi; lỗi mạng cho retry an toàn. Copy dùng Clipboard API + fallback chọn text, toast Copied hoặc chỉ dẫn copy thủ công. Không tạo màn hình success riêng. Các danh sách cần đầy đủ thứ tự; khi lớn có thể paginate độc lập và số position phải tính toàn hàng.
+
+```mermaid
+flowchart TD
+    L["Events"] --> C["Create event"]
+    C --> D["Event detail"]
+    L --> D
+    D --> R["Registration modal"]
+    R --> V{"Server validation"}
+    V -->|Error| R
+    V -->|Success| M["Manage registration"]
+    M --> X["Cancellation modal"]
+    X -->|Keep spot| M
+    X -->|POST cancel| S["Cancelled state"]
+    M --> D
+    S --> D
+```
+
+Public event URL được organizer tự chia sẻ bên ngoài ứng dụng. Không gửi email. Management page lấy status/position mới mỗi lần GET/reload; không realtime/polling. Bản này là đặc tả layout, chưa phải mockup đã render hoặc UI đã kiểm thử.

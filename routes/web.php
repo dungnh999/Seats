@@ -1,0 +1,10 @@
+<?php
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\{EventController,RegistrationController};
+Route::get('/',[EventController::class,'index'])->name('events.index');
+Route::get('/events/create',[EventController::class,'create'])->name('events.create');
+Route::post('/events',[EventController::class,'store'])->middleware('throttle:events')->name('events.store');
+Route::get('/events/{event}',[EventController::class,'show'])->whereNumber('event')->name('events.show');
+Route::post('/events/{event}/registrations',[RegistrationController::class,'store'])->whereNumber('event')->middleware('throttle:register')->name('registrations.store');
+Route::get('/registrations/{token}',[RegistrationController::class,'show'])->middleware('throttle:manage')->name('registrations.show');
+Route::post('/registrations/{token}/cancel',[RegistrationController::class,'cancel'])->middleware('throttle:cancel')->name('registrations.cancel');

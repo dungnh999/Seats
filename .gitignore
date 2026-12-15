@@ -1,0 +1,11 @@
+/vendor/
+/node_modules/
+/.env
+/.env.*
+!/.env.example
+/storage/*
+/bootstrap/cache/*
+/public/build/
+/.idea/
+/.seats-bootstrap/
+/.phpunit.cache/

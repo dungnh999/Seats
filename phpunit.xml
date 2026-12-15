@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="vendor/autoload.php" colors="true" cacheDirectory=".phpunit.cache">
+  <testsuites><testsuite name="Seats"><directory>tests/Feature</directory><directory>tests/Integration</directory></testsuite></testsuites>
+  <php><env name="APP_ENV" value="testing" force="true"/><env name="APP_DEBUG" value="false" force="true"/><env name="DB_DATABASE" value="seats_test" force="true"/><env name="CACHE_PATH" value="/tmp/seats-test-cache" force="true"/></php>
+</phpunit>
