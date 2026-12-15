@@ -1,5 +1,27 @@
 # UI và user flow
 
+## Current approved journey separation —07B
+
+Giữ nguyên visual design. `layouts.organizer` chứa navbar Events/Create; `layouts.attendee` chỉ có Seats brand trung tính và Event registration, không root/Organizer links. Cả hai kế thừa common shell, dùng chung CSS/components.
+
+Organizer listing cards mở `/organizer/events/{event}`. Tạo event redirect tới trang này; view có Back to events, snapshot/counts/lists, public copy link và Preview public registration page. Không registration modal/action trên organizer view. Public attendee `/events/{event}` giữ modal đăng ký nhưng bỏ Back to events/Organizer navbar. Manage dùng attendee layout và Back to event public.
+
+Private management guidance: mỗi event có link khác nhau dù email giống nhau; lưu cùng tên event để xem trạng thái/hủy. Không đưa private links lên public/organizer lists. Layout không xác thực quyền Organizer; limitation được ghi tại organizer view/README.
+
+Scope hiện hành5page routes,2modals; Organizer/Public detail reuse template `events.show` với explicit server-side context. Các mô tả header chung phía dưới là baseline trước07B.
+
+```mermaid
+flowchart TD
+    L["Organizer listing"] --> C["Create event"]
+    C --> O["Organizer detail"]
+    L --> O
+    O -->|"Copy public link / preview"| P["Public event detail"]
+    P --> R["Registration modal"]
+    R --> M["Private management per event"]
+    M --> X["Cancellation modal"]
+    M --> P
+```
+
 Đề xuất 4 screens + 2 modals, không dashboard/sidebar. UI English. Light: indigo #4F46E5, background #F8FAFC, surface #FFFFFF, text #0F172A/#64748B, border #E2E8F0, success #16A34A, warning #D97706, danger #DC2626; rounded-lg, system font, SVG inline. Assets phục vụ cùng origin.
 
 Header: Seats (về /), Events, Create event. Container max-width khoảng 1120px, spacing 8/16/24/32; mobile 16px, desktop 24px; focus ring rõ, label gắn input, lỗi có text và aria-describedby, không chỉ dựa màu.

@@ -1,8 +1,8 @@
-@extends('layouts.app')
+@extends('layouts.organizer')
 @section('title', 'Events')
 @section('content')
 <section class="mb-9 flex flex-wrap items-end justify-between gap-5">
-    <div><p class="eyebrow">Good company starts here</p><h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Events</h1><p class="mt-3 max-w-xl text-sm leading-6 text-slate-500">Find your next gathering. Reserve a seat, or join the waitlist.<br class="hidden sm:block">We'll keep your place in line.</p></div>
+    <div><p class="eyebrow">Good company starts here</p><h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Events</h1><p class="mt-3 max-w-xl text-sm leading-6 text-slate-500">Create a gathering, keep track of seats, and share<br class="hidden sm:block">a public registration link with your guests.</p></div>
     <x-button :href="route('events.create')"><x-icon name="plus" class="size-4" />Create event</x-button>
 </section>
 @if($events->isEmpty())

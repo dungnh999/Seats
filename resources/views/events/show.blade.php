@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends($organizer ? 'layouts.organizer' : 'layouts.attendee')
 @section('title', $event->title)
 @section('content')
 @php
@@ -7,7 +7,7 @@ $closed=now()->gte($event->starts_at);
 $status=$closed?'closed':($remaining>0?'available':'full');
 $date=$event->starts_at->setTimezone(config('app.display_timezone'));
 @endphp
-<a href="{{ route('events.index') }}" class="mb-7 inline-flex items-center gap-2 rounded text-sm font-medium text-slate-500 hover:text-indigo-600"><x-icon name="back" class="size-4" />Back to events</a>
+@if($organizer)<a href="{{ route('events.index') }}" class="mb-7 inline-flex items-center gap-2 rounded text-sm font-medium text-slate-500 hover:text-indigo-600"><x-icon name="back" class="size-4" />Back to events</a>@endif
 <div class="mb-8"><x-status-badge :status="$status" /><h1 class="mt-4 max-w-3xl break-words text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{{ $event->title }}</h1><p class="mt-4 flex flex-wrap items-center gap-2 text-sm text-slate-500"><x-icon name="calendar" class="size-4" />{{ $date->format('l, F j, Y') }}<span class="text-slate-300">·</span>{{ $date->format('H:i') }} UTC+7</p></div>
 <div class="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_340px]">
     <div class="min-w-0 space-y-6">
@@ -31,6 +31,15 @@ $date=$event->starts_at->setTimezone(config('app.display_timezone'));
         </section>
     </div>
     <aside class="space-y-5 lg:sticky lg:top-6">
+        @if($organizer)
+        <section class="panel space-y-5 p-6">
+            <span class="flex size-12 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600"><x-icon name="link" class="size-6" /></span>
+            <div><h2 class="text-xl font-semibold tracking-tight">Invite your guests</h2><p class="mt-3 text-sm leading-6 text-slate-500">Share the public registration page. Guests can reserve a seat or join the waitlist without an account.</p></div>
+            <x-copy-link :url="route('events.show',$event)" />
+            <x-button :href="route('events.show',$event)" variant="secondary" class="w-full" target="_blank" rel="noopener noreferrer">Preview public registration page<x-icon name="arrow" class="size-4" /></x-button>
+            <p class="border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">Organizer pages are accessible by URL in this demo. This separate view is not access control.</p>
+        </section>
+        @else
         <section class="panel p-6" x-data="seatsModal(@js($errors->any() && !$closed))">
             <span class="mb-5 flex size-12 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600"><x-icon :name="$closed?'lock':($remaining>0?'calendar':'clock')" class="size-6" /></span>
             <h2 class="text-xl font-semibold tracking-tight">{{ $closed?'Registration closed':($remaining>0?'Save your spot.':'Good things are worth the wait.') }}</h2>
@@ -51,6 +60,7 @@ $date=$event->starts_at->setTimezone(config('app.display_timezone'));
             @endif
         </section>
         <section class="panel p-5"><h2 class="mb-3 text-sm font-semibold">Better with company</h2><p class="mb-4 text-xs leading-5 text-slate-500">Share this event with someone you'd like to see there.</p><x-copy-link :url="route('events.show',$event)" /></section>
+        @endif
     </aside>
 </div>
 @endsection

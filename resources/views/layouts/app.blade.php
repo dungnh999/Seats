@@ -9,7 +9,7 @@
 </head>
 <body class="min-h-screen font-sans">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3">Skip to content</a>
-    <x-navbar />
+    @yield('header')
     <main id="main" class="page">@yield('content')</main>
     <footer class="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-4 py-6 text-xs text-slate-500 sm:px-6">
         <span>Seats. Make room for good company.</span><span>Simple events. A fair waitlist.</span>

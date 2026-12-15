@@ -4,11 +4,11 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 FROM base AS dependencies
 COPY . .
-RUN mkdir -p bootstrap/cache storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs && composer install --no-interaction --prefer-dist --optimize-autoloader
+RUN test -s composer.lock && mkdir -p bootstrap/cache storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs && composer install --no-interaction --prefer-dist --optimize-autoloader
 FROM node:24-bookworm-slim AS assets
 WORKDIR /build
-COPY package*.json ./
-RUN if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY vite.config.js ./
 COPY resources resources
 RUN npm run build

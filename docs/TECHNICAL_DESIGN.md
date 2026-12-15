@@ -1,5 +1,13 @@
 # Technical design — chưa implementation
 
+## Approved07B adjustment — current implementation
+
+New GET `/organizer/events/{event}` -> EventController@organizerShow, named organizer.events.show. Existing public GET `/events/{event}` remains events.show; POST registration/cancellation routes unchanged. Store event redirects organizer.events.show. Index cards point organizer route; share/preview/back-to-event from private pages use events.show.
+
+EventController show/organizerShow call one private detail renderer with explicit boolean context and same read-transaction snapshot/counts/names-only projections. No new service/repository/schema. Blade detail selects layouts.organizer or layouts.attendee; common app shell yields header. Organizer context renders share/preview instead of registration action; public context never emits Organizer links. This flag controls rendering, not access authorization.
+
+StoreEventRequest, RegistrationService/event-first locking, CSRF/rate limiters/private headers and unique(event_id,active_email) unchanged. Multi-event regression checks same-email success, per-event duplicate rejection, distinct tokens, isolated cancel/FIFO, re-registration tail and bearer links after session reset. No global email uniqueness or users table.
+
 ## Stack đề xuất
 
 PHP 8.4 + Laravel 13: baseline tương thích, đang trong dòng hỗ trợ ở ngày planning 15/12/2026; MySQL 8.4 LTS; Composer 2; Blade; Alpine 3; Tailwind 4 + Vite theo dependency tương thích của skeleton; PHPUnit 12 (PHP 8.4). Chốt exact patch trong composer.lock/package-lock khi setup, không dùng floating latest trong bản nộp. Không cài plugin AI/SDK không phục vụ nghiệp vụ.
@@ -94,3 +102,7 @@ README.md (English, Final phase)
 ANSWERS.md (khi có Part 1 thật và Developer input)
 docs/ (planning)
 ```
+
+## Phase08 deployment verification adjustment
+
+Canonical URLs are configured by APP_URL in AppServiceProvider (forced root/scheme). Compose binds SEATS_BIND_ADDRESS/SEATS_HTTP_PORT, defaults127.0.0.1:8080; NAS8180. SESSION_SECURE_COOKIE is configurable. TRUSTED_PROXIES defaults empty, allows only explicit IP/narrow CIDR values; only forwarded For/Proto/Port from allowed peers, no forwarded Host trust. Proxy peer configuration is installed in provider boot after config loading, not early ApplicationBuilder middleware callback (actual Developer build failure established this lifecycle requirement). Configuration alone does not prove real NAS TLS/session/CSRF/logging. See DEPLOYMENT.md and QA_REPORT.md. No registration-service/schema/init/secrets changes or Organizer authentication implemented.

@@ -1,5 +1,20 @@
 # Requirements — đề xuất chờ Checkpoint A
 
+## Approved update — Phase07B (15/12/2026)
+
+Developer yêu cầu tách Organizer và Attendee journeys. Phần này thay thế layout/navigation/redirect assumptions cũ; business rules và schema giữ nguyên.
+
+| Journey | Routes / behavior |
+|---|---|
+|Organizer|`/`, `/events/create`, `/organizer/events/{event}`; tạo thành công redirect organizer detail; có danh sách, số liệu, attendee/waitlist, share public URL và preview|
+|Attendee|`/events/{event}`, `/registrations/{token}`; không Create event, Organizer navigation/actions hoặc link về organizer listing; logo header không link tới root|
+
+Copy Event Link và Preview luôn dùng public `/events/{event}`. Hai layout dùng chung design system; hai detail variants dùng chung snapshot/projection và Blade template. Có5page routes/2modals, không module mới.
+
+Cùng normalized email được đăng ký nhiều events độc lập. Chỉ cấm trùng active trong cùng event bằng unique(event_id,active_email). Mỗi registration có token riêng; hủy/FIFO/đăng ký lại chỉ ảnh hưởng event tương ứng. Management page yêu cầu lưu link riêng với tên từng event; link dùng xem trạng thái/hủy, không phụ thuộc session đã đăng ký.
+
+Organizer access limitation: không auth/ownership check trong MVP; ai biết Organizer URL vẫn mở được. Navigation/layout separation không phải authorization. My Registrations theo account, email recovery và account recovery là future improvements; không email lookup khi chưa xác minh identity.
+
 ## Nguồn và phạm vi
 
 Nguồn: file đính kèm `Pasted text(20261215-063542).txt`, đọc đầy đủ 862 dòng ngày 15/12/2026. Chưa có nguyên văn assessment riêng hoặc câu hỏi Part 1 để đối chiếu độc lập.

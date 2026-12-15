@@ -1,85 +1,146 @@
-# Phase08 — QA report (15/12/2026)
+# Phase08 QA & deployment readiness — 15/12/2026
 
-Status: **IN_PROGRESS**. Finalization is not authorized. Evidence labels distinguish AI browser/Node execution, Developer Docker execution, static review and NOT RUN.
+**IN PROGRESS / NOT READY.** Phase07B approved. Baseline accepted:21tests/177assertions PASS,6.638s. Current source adds3deployment tests (24total); Developer final rebuilt-image24/191PASS6.698s, isolated24/191PASS6.691s/HTTP200; image/source/locks and restart persistence PASS. Browser and real NAS proxy acceptance remain pending. No Final MVP claim. Finalization requires `APPROVED — START PHASE 09 FINALIZATION`.
 
-## Environment and automated evidence
+## Evidence classification and environment
 
-Developer baseline confirmed PHP8.4.28/Laravel13.46.0/MySQL8.4.13/PHPUnit12.5.48, REPEATABLE-READ. Latest accepted pre-QA suite17tests/126assertions PASS6.398s/50.50MB; previous build/Blade PASS. No existing test or assertion removed.
+Developer supplied actual WSL runtime: PHP8.4.28, Laravel13.46.0, MySQL8.4.13, PHPUnit12.5.48, REPEATABLE-READ. AI shell can validate Compose but cannot access Docker Engine; `docker compose exec -T app sh docker/test.sh` returned permission denied at the Docker named pipe. Host PHP syntax checks emit an existing missing-bcmath warning; they do not substitute for PHP8.4 container execution. AI Compose parser version5.4.0 is not the NAS v2.20.1 runtime.
 
-AI Phase08 executed `node --test tests/ui-behavior.test.mjs`:4PASS,0FAIL,0SKIP (212.6565ms). These execute production Alpine controllers with controlled clipboard/DOM stubs, not a real permission dialog. Scenarios: success only after resolved clipboard promise; denied permission; unavailable API; manual focus/select fallback; no false copied message; repeated submit prevented, close blocked while submitting and new controller ready after validation.
-
-AI Docker attempts `up --build -d app`, view:cache and docker/test.sh still denied by Engine permissions. Developer was asked to execute them and isolated clean-install helper. Outcomes pending; no PASS inferred from script source.
+| Item | Status | Owner / actual evidence |
+|---|---|---|
+|Accepted07B baseline|PASS historical|Developer21/177,6.638s/50.50MB; includes original17 and4journey/isolation tests|
+|Current isolated installation|PASS Developer|seatsqa-20261215154110-55709,port18081,fresh3volumes/init checks PASS; final retained-project rebuild37.2s and24/191PASS6.691s/52.50MB,HTTP200. Test/navbar-only corrections used same isolated volumes|
+|Final image build|PASS Developer|Main build36.6s (image37.1s); Blade cached. Running current seats-app image and backend/views/manifests/lockfiles match repository|
+|Current24MySQL tests|PASS Developer final rebuilt images|Main24/1916.698s; isolated24/1916.691s;52.50MB,PHP8.4.28/PHPUnit12.5.48/MySQL8.4.13 REPEATABLE-READ. Original21 retained; no weakened assertions|
+|Blade/assets|PASS Developer|Final Blade cache succeeded; locked npm ci/build asset layers reused in final images|
+|Image/source/persistence|PASS Developer|finalize-persistence: image equality, source/locks equality, APP_KEY/DB credentials/records/seeds/migrations unchanged after restart;UTC/+00:00/display Asia_Ho_Chi_Minh/debug false|
+|Compose defaults|PASS AI config|127.0.0.1:8080; APP_URL localhost8080; MySQL has no published ports|
+|Compose NAS interpolation|PASS AI config|8180/external HTTPS/secure cookie/explicit proxy peer rendered correctly, no environment values containing secrets printed|
+|Proxy allowlist config|PASS AI config execution|IPv4/IPv6/narrow CIDR accepted; wildcard,REMOTE_ADDR,/0,invalid entries rejected|
+|PHP syntax|PASS AI|bootstrap/provider/config/deployment test; host missing-bcmath warning recorded|
+|Production Alpine controller tests|PASS AI|4tests,0fail/skip,210.4201ms; permission denied/unavailable fallback and pending duplicate/modal close behavior|
+|Current independent browser context|INCOMPLETE|Created Chrome Incognito window, but browser automation stopped by physical Escape before attendee registration; not a PASS|
+|Real NAS HTTPS/session/CSRF/logging|NOT RUN|No deployed domain/SSH verification supplied|
 
 ## Requirements traceability
 
-Original requirements are traced through approved REQUIREMENTS.md; no separate original assessment file is supplied for independent comparison.
+Assessment wording is represented by approved REQUIREMENTS.md; no separate original assessment document was read in this QA pass. Evidence below distinguishes accepted baseline from outstanding current regression.
 
-| Requirement | Status | Actual evidence |
+| Requirement | Evidence | Current status |
 |---|---|---|
-| Organizer creates event | VERIFIED | AI Phase07 browser; Phase08 created event7 with long title/capacity2; server redirected to detail |
-| Title/date/time/capacity | VERIFIED | Server validation and UTC conversion in Developer17test suite; AI form/date rendering |
-| Public details | VERIFIED | AI browser details with capacity/counts/status/date |
-| Remaining seats | VERIFIED | Developer lifecycle tests and AI before/after registration views |
-| Confirmed attendees | VERIFIED | Developer tests; AI A/B confirmed |
-| Waitlist/positions | VERIFIED | AI C#1/D#2 in Phase08; Developer FIFO/position tests |
-| Name/email registration | VERIFIED | AI posted fake attendees; private email hidden publicly |
-| Automatic status | VERIFIED | Developer tests; AI stale modal claimed seat but backend returned waitlisted after capacity filled |
-| Cancellation | VERIFIED baseline | Phase07 browser modal POST; Developer tests; Phase08 repeated lifecycle still in progress |
-| FIFO promotion | VERIFIED baseline | Developer tests and Phase07 browser A cancellation promoted waiting attendee |
-| One-command startup | PENDING clean environment | Existing-environment build passed; cannot claim clean installation from existing volumes |
-| Seed data | VERIFIED existing / PENDING fresh | Developer persistence baseline; isolated helper checks exact3events/5registrations/allstates |
-| Automated tests | VERIFIED baseline / PENDING post-fix | Existing17/126 Developer PASS; new AI4Node tests PASS; post-QA fix regression requested |
+|Organizer creates event|AI07B events8/9; current organizer event10 created capacity2 and correct redirect; RegistrationTest create/event validation|Baseline verified; latest browser create observed|
+|Title/date/time/capacity|RegistrationTest validation/UTC input conversion; prior long-title browser cases|Baseline verified; current24suite PASS Developer|
+|Public event details|07B attendee layout/no Organizer links; JourneySeparationTest|Baseline verified; independent incognito pending|
+|Remaining seats|RegistrationTest capacity2 lifecycle/counts; prior browser A/B then C/D queue|Baseline verified; current24suite PASS Developer|
+|Confirmed attendee list|Name-only projection; public privacy test and07B UI|Baseline verified; static review unchanged|
+|Waitlist and positions|FIFO/position tests;07B A re-registration#1; prior C#1/D#2 then promotion|Baseline verified; current24suite PASS Developer|
+|Registration by name/email|Form Requests/service normalization and duplicate tests|Baseline verified; current24suite PASS Developer|
+|Automatic assignment|Server-owned status, forged-client-input test; prior stale-modal browser test|Baseline verified; current24suite PASS Developer|
+|Cancellation|POST+token+CSRF; lifecycle/invalid-token tests|Baseline verified; proxy cookies/CSRF pending|
+|FIFO promotion|MySQL concurrency/rollback tests;07B browser A promotion/B unchanged|Baseline verified; current24suite PASS Developer|
+|Multi-event independence|MultiEventRegistrationTest: same email, distinct links, duplicateA rejection, cancel/FIFO isolated, re-registration/session flush;07B shared-session browser|Developer21suite and AI07B PASS; independent browser context incomplete|
+|One-command startup|Prior isolated install; unchanged init/secrets/data service; new locked-build enforcement|Current isolated initialization/final suite/HTTP PASS|
+|Seed data|Prior clean3events/5registrations/allstates; persistent seed marker|Current isolated initialization/final suite/HTTP PASS|
+|Automated tests|21/177 accepted;4Node current PASS;3new deployment methods|24MySQL methods PASS Developer|
 
-## Browser results this phase
+## Browser and UX matrix
 
-- Copy public event URL: actual clipboard contents exactly matched event URL; opened copied URL in another tab.
-- Copy private management URL: actual clipboard contents exactly matched management page URL; raw token not recorded here.
-- Separate tab shared the same browser session. Isolated cookie/browser context creation is not exposed by available browser API; do not call shared tabs independent contexts.
-- Opened registration modal before seats filled. A/B registered in another tab; submitting stale Confirm registration for C returned waitlisted#1. D then returned#2. Server is authoritative.
-- A double-click on Create event produced a redirect to event7; browser locator reported navigation while trying second click. No automatic mutation retry was performed. Exact database duplicate count verification remains pending.
-- Long event title wraps. Long attendee name was clipped inside manage card (Medium, QA-01); fix added min-w-0/max-w-full/wrap-anywhere to dd. Await rebuilt-render verification.
-- Network throttling/permission overrides are not supported by documented browser API. Clipboard failure paths exercised with production-controller unit tests; real browser permission-denial/manual-keyboard-copy remains a documented limitation.
+AI07B actual browser: organizer create/listing/public clipboard URL, no Organizer navigation on attendee/public management pages, same fake email in events8/9 with distinct links, cancelA promotes onlyA; B remains confirmed and B waiter remains waiting; re-registerA has new token/tail; duplicateA rejected; reload consistent. Six screenshots: `screenshots/07b-{organizer,attendee,management}-{desktop,mobile}.jpg`; tokens masked. These are actual07B screenshots, not new Phase08 proxy screenshots.
 
-## Responsive matrix
+Current pass created event10, `Phase08 Independent Session QA`, capacity2, organizer redirect and copied public `/events/10` verified. This is intentional synthetic QA data retained in the development DB; no user records/volumes were removed. Native Chrome Incognito was opened as a separate session. Physical Escape stopped automation before incognito attendee flow; no subsequent computer/browser input was attempted. Merely opening an incognito window is not evidence of successful cross-session registration.
 
-Requested widths320/390/768/1024/1440; screens Listing/Create/Detail/Manage and both dialogs. Phase07 baseline1440/390 PASS for ordinary data.
+| Browser scenario | Evidence / result |
+|---|---|
+|Organizer → copied public URL|PASS AI current; event10|
+|Public has no Organizer navigation|PASS AI07B and JourneySeparationTest baseline|
+|Separate cookie context registration/private links|NOT COMPLETE; incognito window only; session-reset PHPUnit remains separate evidence|
+|Capacity2 A/B/C/D → cancel/promote/reload|Prior AI browser baseline + Developer lifecycle tests; current independent-context replay pending|
+|Same email in A/B, isolated cancel/FIFO|PASS07B shared-cookie browser + Developer multi-event tests; independent context replay pending|
+|Duplicate, re-register, waitlisted cancel, invalid/started, stale modal|Accepted baseline evidence; relevant business/UI source unchanged; current24suite PASS|
+|Clipboard success|Prior actual public/private clipboard comparisons; current public clipboard matched event10|
+|Clipboard denied/unavailable|Current4Node production-controller tests PASS; native denial/manual Ctrl+C browser path NOT RUN|
+|Network-delay create/register/cancel|Controlled pending-controller tests PASS; real delayed HTTP loading/dismissal/duplicate-record check NOT RUN this pass|
 
-Phase08 partial run (actual measured viewport, not just requested setting):
+No application mutation is automatically retried. Double-submit guards prevent repeated submit events within a pending page; they are not a server idempotency key. Duplicate active registration remains protected by DB/event lock; create-event cross-tab/manual resubmissions can create separate events by design. Prior browser double-click create produced one DB-backed listing record, not a raw SQL count proof for every write path.
 
-| Width | Listing | Create | Detail long title | Registration modal | Manage long name | Cancellation modal |
-|---|---|---|---|---|---|---|
-|320|No page overflow|No page overflow|No page overflow|Named dialog, no overflow|QA-01 clipping|Named dialog; background QA-01|
-|390|No page overflow|No page overflow|No page overflow|Named dialog, no overflow|Interrupted|Interrupted|
-|768|NOT RUN|NOT RUN|NOT RUN|NOT RUN|NOT RUN|NOT RUN|
-|1024|NOT RUN|NOT RUN|NOT RUN|NOT RUN|NOT RUN|NOT RUN|
-|1440|Baseline only|Baseline only|Baseline only|Baseline only|Baseline only|Baseline only|
+## Responsive and accessibility
 
-A tab received ERR_EMPTY_RESPONSE during the matrix (possibly app recreate; cause not established); browser error-page state then prevented further use of that tab. No sensitive URLs from that error are persisted here. Matrix will resume with fresh tab after build.
+Historical baseline:30actual cases across320/390/768/1024/1440 for listing/create/public detail/registration modal/manage/cancellation modal, stored in qa-responsive-matrix.json.07B changes were verified on desktop1440 and mobile390 for organizer/public/manage; mobile all3 had no overflow. Do not relabel the old30cases as a full current07B seven-surface matrix.
 
-## Accessibility
+| Viewport | Current07B organizer/public/manage | Full latest listing/create/details/manage/2modals |
+|---|---|---|
+|320|NOT RUN|Historical baseline only|
+|390|PASS AI07B|Historical baseline plus07B3page checks|
+|768|NOT RUN|Historical baseline only|
+|1024|NOT RUN|Historical baseline only|
+|1440|PASS AI07B|Historical baseline plus07B3page checks|
 
-Phase07 actual: labels, field error focus/descriptions, named native dialogs, ShiftTab focus wrap, Escape and trigger focus restoration, status text, disabled closed action, reduced-motion CSS. Phase08320: dialog title references present; normal controls readable. Modal scrolling, focus styling and full matrix post-fix still need verification. Empty attendee lists verified; empty entire event-list state remains source review, cannot delete real data to simulate it.
+Historical keyboard: labels/errors, dialog title, Tab/ShiftTab trap, Escape, focus restoration, modal scroll, validation autofocus and status text verified. Static current shared components preserve those bindings. Full refreshed viewport/keyboard verification, empty whole listing and screen-reader audit are NOT RUN. Existing demo empty confirmed/waitlist lists were observed. No data deletion to fake an empty installation.
 
-## Security
+## Security regression and deployment review
 
-Developer accepted real HTTP419/404/private no-store/no-referrer and runtime log privacy, debug=false and private authorization. Existing suite covers rate limit, XSS (name/title), forged fields and token404. AI static review: dynamic text uses Blade escaping including decoded-then-escaped title; private URLs masked; no unescaped Blade output directives; no schema/service changes. Git in AI shell is not initialized/access-denied, so staged/committed-secret inspection cannot be claimed. Existing .gitignore excludes.env/vendor/node_modules/storage. Post-QA build/security regression pending.
+| Control | Evidence / current limit |
+|---|---|
+|CSRF|Developer real HTTP419 accepted; RegistrationTest bypass-disabled419; actual proxy valid/invalid POST NOT RUN|
+|Rate limiting|Baseline test30invalid lookups then429; same limiter source. Trusted peer now configurable; reject spoofed forwarded IP outside allowlist. Current24suite rate/proxy HTTP tests PASS; real NAS client-IP check pending|
+|Private token authorization|Existing invalid/forged token/no GET mutation + independent-registration tests; no email lookup|
+|Public projection/XSS|Static name-only Eloquent selections; Blade escaping; baseline test hostile title/name and no email/raw/hash in public output|
+|Shared layout dynamic text|html_entity_decode once then normal escaped Blade output; no raw output directives for user text|
+|Private headers|Baseline real200/404 no-store/no-referrer and feature tests; actual proxy verification pending|
+|APP_DEBUG / database port|Compose false/no published MySQL port PASS config|
+|Secrets in Git|AI scoped git ls-files found only.env.example; env path history query empty. Not a complete entropy/history audit|
+|Persistence|Developer final image/source/persistence helper PASS: key/credentials/data/seed/migrations unchanged across app restart;UTC/+00:00/debug false|
+|Application logs|Developer final accepted scanner PASS and Apache logging disabled; current image/proxy scan NOT RUN|
+|Proxy logs|DSM/upstream logging must be disabled for token-bearing host/paths; NOT VERIFIED on NAS|
+|Canonical URLs|APP_URL forced root/scheme;3new tests cover links and trusted/untrusted headers; Developer24/191PASS; real NAS pending|
 
-## Clean installation
+Trusted proxy configuration uses explicit IP/CIDR values, default none. Wildcards and unbounded /0 are rejected. Only X-Forwarded-For/Proto/Port from an allowed peer are used; X-Forwarded-Host is excluded. The proxy must overwrite client-supplied headers. Source reference: official Laravel13 request/TrustProxies API, linked in DEPLOYMENT.md. APP_URL alone is not proof of deployed HTTPS behavior.
 
-`docker/qa-clean-install.sh`: selects a unique seatsqa timestamp/PID Compose project and port18080. Before startup checks that its volumes do not exist. Runs the same `up --build -d --wait`, then fresh credentials/app-key/MySQL app+test DB/grants/migrations/seed-counts/assets/UTC checks, Blade/platform, full17tests and HTTP200. Volumes/network/image use project prefix; current seats database/secrets/storage retained. No delete/reset/prune commands; isolated resources remain available for review. Source only; execution pending Developer.
+Organizer risk: no auth/ownership gate on GET `/`, GET `/events/create`, GET `/organizer/events/{event}` or POST `/events`. Any Internet client can create events subject to throttling and inspect Organizer views. Navigation separation and CSRF do not grant authorization. Proposed minimum, approval required: one route-scoped HTTP Basic or narrowly controlled network gate covering all four entries, particularly POST `/events`; retain public event/registration/token routes. No authentication/gate was added. A general public Organizer service is not deployment-approved by this QA.
 
-Main compose gained SEATS_PORT with unchanged default8080; APP_URL uses same port. Static `docker compose -p seatsqa-configcheck config` resolved seatsqa-configcheck_database/secrets/storage, confirming isolated volume names; this is not runtime proof.
+## Clean installation / image consistency
 
-## Bugs and fixes
+Prior Developer isolated install passed with fresh DB/secrets/storage and cached image layers; that is valid historical evidence but predates new canonical URLs/proxy configuration. Current script requires a new project, new volumes and unused port (default18081, configurable SEATS_QA_HTTP_PORT), and resets its own origin/secure-cookie/proxy env. It retains resources and does not remove the prior18080 project or current Seats data.
 
-| ID | Severity | Finding | Fix / verification |
+Build now fails if lockfiles are missing: Composer lock presence checked; npm ci has no npm install fallback. Composer validate/platform and fresh health/DB/test DB/migrations/seeds/assets/timezone/HTTP checks are in the helper. Existing tests use only seats_test. Current isolated project seatsqa-20261215154110-55709 initialized fresh data/config successfully. Its24-test suite failed with3provider-construction errors and1missing Organizer button. Final HTTP curl probe follows the suite and was not reached; app healthcheck passed separately. Final Developer main rebuild36.6s/Blade/24tests191assertionsPASS6.698s; image-ID and source/lock fingerprint equality PASS; app restart persistence PASS. Retained isolated project rebuilt37.2s and24/191PASS6.691s, final curlHTTP200. No extra volumes or reset. Initial fresh initialization preceded test/navbar corrections; final rebuild verified those corrections using the same isolated database, separate from current development data.
+
+## Bugs and corrections
+
+| ID | Severity | Actual finding | Correction / status |
 |---|---|---|---|
-|QA-01|Medium|Unbroken105-character attendee name clipped in Manage card at desktop and320px|dd min-width0/max-width100%/wrap-anywhere; final browser retest pending|
+|QA-01 historical|Medium|Long unbroken name clipped on management card|min-width/wrapping fix; prior Developer build17/126 and AI30cases PASS|
+|QA-02 current|High|AI called config() in early withMiddleware callback; Developer package:discover build failed with class config not bound|Removed config read from callback; provider boot calls TrustProxies::at after config loads. PHP syntax PASS; Developer subsequent build/clean init PASS|
+|QA-03 current|High reproducibility gap|Docker allowed npm install fallback/missing Composer lock resolution|Require both lockfiles and always npm ci; Developer isolated build/Composer platform PASS|
+|QA-05 current|High test harness|Three tests resolved AppServiceProvider as an unbound dependency requiring $app|Construct provider explicitly with $this->app; existing assertions preserved; final24/191PASS|
+|QA-07 current|Test harness|Relative test URI normalized Host to localhost; forwarded HTTPS/IP already correct|Use absolute fictional HTTP URI, retain expected host; Developer copied-test24/191PASS6.712s|
+|QA-06 current|Medium UI regression|Organizer navbar Create event was commented out; existing assertion failed|Restored approved button only in Organizer navbar; attendee layout remains separate; final24/191PASS|
+|QA-04 tooling|Execution limitation|Retained prior QA app uses18080; repeat clean helper would collide|Default new QA port18081; configurable override; no deletion/reset|
 
-No Critical/High business bug found so far; incomplete checks are not a PASS. No backend/schema refactor.
+## Commands: instructions versus execution
 
-## Remaining acceptance
+AI executed syntax, Node tests, config-only Compose interpolation and scoped Git/static review. Docker test attempt was denied. Developer's failed build output above is actual evidence. Developer executed the final main build/Blade/suite and persistence helper, rebuilt/retested the retained isolated project and obtained HTTP200. Standard future verification commands (not a request to repeat completed recovery) are:
 
-Need final post-fix rebuild/17tests, completed responsive/accessibility matrix, exact duplicate-event/count evidence and clean-install output. Loading uses direct controller test plus browser double-click attempt; delayed HTTP/button-state behavior remains unverified without network control. Phase08 not READY until mandatory gaps are resolved or accurately accepted as tool limitations where allowed.
+```sh
+docker compose up --build -d app
+docker compose exec -T app php artisan view:cache
+docker compose exec -T app sh docker/test.sh
+sh docker/qa-clean-install.sh
+```
 
-Total actual assessment duration remains unconfirmed. No Final MVP or Phase09 work.
+NAS instructions (after reviewed source is committed/pushed and local.env configured):
+
+```sh
+cd /volume1/docker/seats
+git pull --ff-only
+sudo docker compose config --quiet
+sudo docker compose up --build -d
+sudo docker compose ps -a
+```
+
+No Git push or NAS deployment was executed by the AI. See DEPLOYMENT.md for backup/rollback, proxy/cookie/logging acceptance and persistence instructions.
+
+## Remaining acceptance and stop condition
+
+Completed: final Docker build/Blade/24MySQL tests, isolated initialization+final suite+HTTP200, image/source/lock consistency and restart persistence. Remaining required evidence: real NAS HTTPS/cookie/CSRF/log acceptance; current runtime log scan; independent browser-context flow; full latest responsive/accessibility matrix and delayed-network browser checks. Native clipboard denial/manual copy remains a separately recorded browser limitation, despite passing controlled production-function tests.
+
+Phase08 cannot be marked READY until required evidence is complete; High build/test harness fixes are verified by the final24/191 runs. Work remains in Phase08; no optional features/auth/email/schema changes. Total actual assessment time is not confirmed. The180-minute cap applies to project work per Developer; Part1 answers are separate. Individual build/test durations are not total time spent. Await `APPROVED — START PHASE 09 FINALIZATION` only after Developer QA acceptance.

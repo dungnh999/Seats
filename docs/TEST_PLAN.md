@@ -1,4 +1,15 @@
-# Test plan — PHPUnit, chưa chạy
+# Test plan - Phase08 QA / MySQL / deployment
+
+## 07B targeted regression additions
+
+Keep existing17 methods/assertions unchanged. Add4methods (21total):
+
+- JourneySeparationTest: create redirect/listing organizer links; organizer share value/preview public; no registration trigger in organizer view.
+- JourneySeparationTest: public/manage pages contain no Create/Organizer/root navigation, public has no private token/hash/email; management explains per-event links.
+- MultiEventRegistrationTest: same normalized email confirmed inA/B with distinct raw tokens/hash, duplicateA rejected, bearer links valid after session flush.
+- MultiEventRegistrationTest: cancellingA promotes onlyA FIFO, B serialized snapshot unchanged; re-registerA gets new token/end-of-Aqueue, oldA token remains cancelled and B link remains confirmed.
+
+Run MySQL suite after rebuild, Blade compile and frontend build. Targeted browser: organizer create/share, public opened separately, attendee header/link isolation, same-email across2events, independent cancellation/promotion, desktop/mobile screenshots. Separate browser-session proof via framework session reset is distinct from UI tabs sharing cookies. Phase07B approved; Phase08 QA/deployment readiness is now authorized. Preserve this21-method baseline and all assertions.
 
 Chọn PHPUnit 12 để giảm DSL bổ sung. Chạy MySQL 8.4 với database test tách biệt. Các command cụ thể sẽ chốt sau setup; chưa có test source hoặc kết quả runtime.
 
@@ -43,3 +54,21 @@ Fresh Docker volumes riêng cho kiểm thử: startup một lệnh, healthcheck,
 E2E hai browser sessions: tạo event -> copy public link -> register -> lưu private link -> full -> waitlist -> confirmed cancel -> reload private waiting link thấy promoted -> cancelled không còn nút hủy. Kiểm duplicate, invalid token, closed và validation modal. Không gửi mail.
 
 Desktop khoảng 1440px và mobile 390px; keyboard modal focus/Escape, errors, clipboard fallback, không overflow. Build frontend, PHP formatting và test suites; clean installation cần kiểm thật, không chỉ đọc Compose. Mỗi bằng chứng ghi command, thời điểm, outcome trong PROGRESS; hiện chưa thực hiện.
+
+
+## Phase07B deployment regression
+
+DeploymentUrlTest has3methods: canonical HTTPS public links despite internal Host/forwarded headers; canonical HTTPS private management link with private response header; accepted forwarded HTTPS/client-IP only from configured peer, while forwarded Host is ignored. Use an absolute request URI in the proxy test so the test client does not replace its host with localhost. Total24methods;21baseline methods/assertions retained. Developer24/189 had1new-test host-fixture failure (6.594s); absolute-URI fixture correction retained assertions. Developer copied-test24/191PASS6.712s; final main rebuilt-image24/191PASS6.698s, isolated24/191PASS6.691s/HTTP200; image/source/persistence checksPASS. Initial provider-construction errors fixed without weakening assertions. Actual NAS proxy/session/CSRF/log validation remains separate.
+
+## Current Phase08 acceptance checklist
+
+- Run24MySQL methods, no failures/errors/skips; preserve original21baseline assertions (original17 included). Existing concurrency uses independent workers and actual lock-timeout evidence, rollback checks remain intact.
+- Rebuild/copy only as explicitly recorded; a copied test is not proof of a newly rebuilt immutable image. Check running image ID and source/lock fingerprint after final build.
+- Use two genuinely separate browser sessions (e.g. IAB organizer and Chrome Incognito attendee), not two tabs sharing cookies. Verify create/public link/no Organizer nav, A/B confirmed C/Dwaitlisted, cancel/FIFO/repeated cancel/reload, same-email multiple events and link/session independence.
+- At320/390/768/1024/1440 check all5page variants plus2modals (35cases), long title/name and empty states. Keep old30-case JSON marked historical. Verify labels/errors/status text, focus rings, Tab/ShiftTab trap, Escape/focus return and modal scrolling.
+- Clipboard: API success + denial + absence; native denial/manual selection and Ctrl+C must be distinguished from4passing production-controller tests. Do not claim Copied before success.
+- Network delay: actual create/register/cancel pending buttons, repeated clicks, modal dismissal and validation recovery; inspect persisted counts for duplicates. Do not retry a mutation with unknown outcome.
+- Rerun XSS/public privacy/CSRF/rate-limit/invalid-token/private-header tests; scan runtime logs safely and verify debug false/no published MySQL port/no committed env secrets.
+- Fresh install uses unique project/volumes and unused configurable QA port (default18081). Do not delete retained18080/18081 or Seats volumes. Reuse retained fresh project's app rebuild/retest for test/view-only corrections; record which initialization preceded those corrections.
+- NAS: configure exact trusted peer and overwritten forwarded headers, canonical external HTTPS links/forms/redirects/assets, Secure session cookie, valid POST and missing-CSRF419, private404/no-store/no-referrer, proxy log privacy, image consistency and persistence.
+- Organizer access risk and proposed gate include POST/events; no gate/auth without approval. Stop at Phase08, require APPROVED — START PHASE 09 FINALIZATION. Actual total time unconfirmed;180minute project budget, Part1 separate.

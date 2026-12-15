@@ -7,12 +7,14 @@ class EventController extends Controller
 {
     public function index() { return view('events.index',['events'=>Event::withCount(['confirmedRegistrations','waitlistedRegistrations'])->orderBy('starts_at')->orderBy('id')->paginate(12)]); }
     public function create() { return view('events.create'); }
-    public function store(StoreEventRequest $request) { $event=Event::create(['title'=>$request->validated('title'),'capacity'=>$request->validated('capacity'),'starts_at'=>$request->startsAt()]); return redirect()->route('events.show',$event); }
-    public function show(int $event) {
+    public function store(StoreEventRequest $request) { $event=Event::create(['title'=>$request->validated('title'),'capacity'=>$request->validated('capacity'),'starts_at'=>$request->startsAt()]); return redirect()->route('organizer.events.show',$event); }
+    public function show(int $event) { return $this->detail($event, false); }
+    public function organizerShow(int $event) { return $this->detail($event, true); }
+    private function detail(int $event, bool $organizer) {
         $data=DB::transaction(function() use($event){
             $e=Event::withCount(['confirmedRegistrations','waitlistedRegistrations'])->findOrFail($event);
             return ['event'=>$e,'confirmed'=>$e->confirmedRegistrations()->orderBy('id')->get(['id','event_id','name','status']),'waitlist'=>$e->waitlistedRegistrations()->get(['id','event_id','name','status'])];
         });
-        return view('events.show',$data);
+        return view('events.show',$data+['organizer'=>$organizer]);
     }
 }

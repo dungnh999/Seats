@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.organizer')
 @section('title', 'Create event')
 @section('content')
 <div class="mx-auto max-w-[640px]">

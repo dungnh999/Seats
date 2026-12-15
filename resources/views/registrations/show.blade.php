@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.attendee')
 @section('title', 'Manage registration')
 @section('content')
 @php
@@ -24,7 +24,7 @@ $description=match($status){'confirmed'=>'Your seat is reserved. We look forward
             <x-validation-errors />
             <div><p class="eyebrow">Your event</p><h2 class="mt-2 break-words text-xl font-semibold tracking-tight">{{ $event->title }}</h2><p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-500"><x-icon name="calendar" class="size-4" />{{ $date->format('D, M j, Y · H:i') }} UTC+7</p></div>
             <dl class="flex flex-wrap justify-between gap-3 rounded-lg bg-slate-50 p-4"><dt class="text-sm text-slate-500">Registered attendee</dt><dd class="min-w-0 max-w-full wrap-anywhere text-sm font-semibold">{{ $registration->name }}</dd></dl>
-            <div class="border-t border-slate-100 pt-6"><h2 class="mb-3 flex items-center gap-2 text-sm font-semibold"><x-icon name="lock" class="size-4 text-slate-400" />Keep your link safe</h2><p class="mb-4 text-xs leading-5 text-slate-500">Save this private link to check your status or cancel. Anyone with this link can manage your registration. Lost links cannot be recovered.</p><x-copy-link :url="route('registrations.show',['token'=>$token])" :private="true" /></div>
+            <div class="border-t border-slate-100 pt-6"><h2 class="mb-3 flex items-center gap-2 text-sm font-semibold"><x-icon name="lock" class="size-4 text-slate-400" />Save this event's private link</h2><p class="mb-4 text-xs leading-5 text-slate-500">Save this link with the event name. Use it to check your current status or cancel this registration. Each event has its own private management link, even when you register with the same email. Anyone with a link can manage that registration. Lost links cannot be recovered.</p><x-copy-link :url="route('registrations.show',['token'=>$token])" :private="true" /></div>
             <div class="flex flex-col items-center justify-between gap-4 border-t border-slate-100 pt-6 sm:flex-row">
                 <x-button :href="route('events.show',$event)" variant="secondary" class="w-full sm:w-auto">Back to event<x-icon name="arrow" class="size-4" /></x-button>
                 @if($canCancel)<button type="button" data-modal-trigger @click="open()" class="rounded px-2 py-2 text-sm font-medium text-red-600 hover:text-red-800">Cancel registration</button>@endif
