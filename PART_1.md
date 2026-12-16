@@ -6,9 +6,15 @@
 
 ## 1. Hãy mô tả một tình huống mà yêu cầu công việc không rõ ràng. Bạn đã xử lý như thế nào?
 
-Trong một dự án ở công ty Nhật Bản, tôi có nhận được yêu cầu thêm tính năng hiển thị thông tin nổi bật và giá ưu đãi trên trang danh sách. Tuy nhiên, yêu cầu chưa mô tả rõ phạm vi hiển thị trên phiên bản mobile và desktop, các trang có phân trang và cách xử lý thời gian ưu đãi kéo dài qua ngày hôm sau.
+Trong thời gian làm việc ở công ty trước đây, tôi có nhận được yêu cầu xây dựng một website Academy để đăng tải các khóa học, phục vụ cho nhu cầu đào tạo và bán khóa học cho khác hàng. Tuy nhiên yêu cầu ban đầu chỉ mô tả mục đích website mà chưa có quy trình nghiệp vụ cụ thể.
 
-Khi nhận được yêu cầu, tôi đọc specification và kiểm tra luồng hoạt động của source code hiện tại để xác định những trường hợp chưa rõ ràng. Sau đó, tôi tổng hợp các vấn đề, đưa ra những câu hỏi phản biện và đề xuất phương án xử lý phù hợp với nghiệp vụ hiện tại. Tôi chủ động phản hồi lại với người phụ trách để thống nhất yêu cầu trước khi triển khai, tránh hiểu sai nghiệp vụ và mất thời gian sửa đổi sau này.
+Sau khi tiếp nhận yêu cầu, tôi chủ động phân tích và đưa ra một số phương án: 
+- Thay vì làm hai hệ thống riêng cho đào tạo và bán khóa học, tôi có đưa ra đề xuất dử dụng chung một hệ thống quản lý khóa học, cấu hình quyền truy cập từng đối tượng và khóa học đạo tạo sẽ là hình thức miễn phí và khóa học thương mại sẽ là khóa học trả phí.
+- Đối với khóa học nội bộ, tôi đề xuất người quản trị sẽ cấp quyền học theo từng phòng ban hoặc từng nhân viên. Đối với khóa học thương mại khách hàng chỉ được sử dụng khi hoàn tất quy trình mua khóa học
+- Tôi đề xuất xây dựng cấu trúc của khóa học theo từng chương và bài học để cho người quản trị có thể chủ động cập nhật nội dung mà không cần đến lập trình viên.
+- Tôi đề xuất là lưu lại tiến độ học của người dùng, giúp người dùng có thể học tiếp nội dung đang học và công ty có thể theo dõi được tiến độ đào tạo.
+
+Sau đó tôi tổng hợp lại các phương án và trao đổi với nhưng người phụ trách để thống nhất quy trình nghiệp vụ, xác định nhưng chức năng cần thiết và ưu tiên trước khi phát triển.
 
 ## 2. Hãy kể về một tình huống mà code do AI tạo ra bị sai hoặc tiềm ẩn rủi ro. Bạn đã phát hiện và xử lý như thế nào?
 
